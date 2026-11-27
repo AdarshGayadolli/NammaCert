@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@1,600&family=Tangerine:wght@700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@700&display=swap');
 
 .cert-page-wrapper {
   display: flex;
@@ -311,6 +312,23 @@
   max-width: none;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+
+/* Body text font, in order of preference:
+   1. Arial Rounded MT Bold  2. Nunito Sans  3. Trebuchet MS  4. Century Gothic
+   "CertBody" points at the installed Arial Rounded MT Bold and marks it as the
+   bold face, so the browser does not add fake extra boldness. */
+@font-face {
+  font-family: "CertBody";
+  src: local("Arial Rounded MT Bold"), local("ArialRoundedMTBold");
+  font-weight: 700;
+  font-style: normal;
+}
+
+.cert-body p.cert-tpl,
+.cert-body p.cert-tpl .cert-line {
+  font-family: "CertBody", "Arial Rounded MT Bold", "Nunito Sans", "Trebuchet MS", "Century Gothic", Arial, sans-serif;
+  font-weight: 700;
 }
 
 /* Print settings */
