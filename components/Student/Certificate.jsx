@@ -143,51 +143,39 @@ export default function Certificate({ courseId, course }) {
           </h2>
 
           <div className="cert-body">
-            <p className="cert-line-row cert-intro-label">
-              <strong>This is to certify that:</strong>{" "}
-              <Line value={studentName} minWidth={220} />
+            <p className="cert-tpl">
+              This is to certify that{" "}
+              <Line value={studentName} minWidth={180} /> from the Department
+              of <Line value={department} minWidth={180} />, of{" "}
+              <Line value={college} minWidth={220} />, bearing USN/AID No.:{" "}
+              <Line value={usn} minWidth={120} />, has successfully completed
+              the training program on{" "}
+              <Line value={courseName} minWidth={160} />
             </p>
 
-            <p className="cert-line-row">
-              <strong>Department:</strong>{" "}
-              <Line value={department} minWidth={200} />
-            </p>
-
-            <p className="cert-line-row">
-              <strong>College:</strong>{" "}
-              <Line value={college} minWidth={220} />
-            </p>
-
-            <p className="cert-line-row">
-              <strong>USN/AID No.:</strong>{" "}
-              <Line value={usn} minWidth={160} />
-            </p>
-
-            <p className="cert-line-row">
-              <strong>Course Completed:</strong>{" "}
-              <Line value={courseName} minWidth={200} />
-            </p>
-
-            <p className="cert-line-row">
-              <strong>Duration:</strong>{" "}
-              <Line value={duration} minWidth={100} />
-            </p>
-
-            <p className="cert-paragraph">
+            <p className="cert-tpl">
               The candidate has successfully fulfilled all practical
-              requirements of the program during the training period and has
-              demonstrated satisfactory proficiency in the course curriculum.
+              requirements of the program during the training period.
             </p>
 
-            <p className="cert-meta">
-              <span>
-                <strong>Certification Number:</strong>{" "}
-                <Line value={certificationNumber} minWidth={100} />
-              </span>
-              <span>
-                <strong><u>Issued Date:</u></strong>{" "}
-                <Line value={issuedDate} minWidth={90} />
-              </span>
+            <p className="cert-tpl">
+              The duration for the course was:{" "}
+              <Line value={duration} minWidth={80} />
+            </p>
+
+            <p className="cert-tpl cert-tpl-gap">
+              Certification Number:{" "}
+              <Line value={certificationNumber} minWidth={100} />
+            </p>
+
+            <p className="cert-tpl">
+              We appreciate the participant’s dedication, commitment, and
+              successful completion of the program and wish him/her success in
+              his/her future endeavours.
+            </p>
+
+            <p className="cert-tpl">
+              <u>Issued Date:</u> <Line value={issuedDate} minWidth={90} />
             </p>
           </div>
 

@@ -303,6 +303,16 @@
   margin-top: 14px;
 }
 
+/* Print each value continuously inside the sentence: it flows and wraps like
+   normal text instead of jumping to the next line as one block. */
+.civil-cert-body p.civil-cert-tpl .civil-cert-line {
+  display: inline;
+  white-space: normal;
+  max-width: none;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
 /* Print settings */
 @media print {
   .no-print {
