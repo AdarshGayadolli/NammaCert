@@ -4,6 +4,7 @@ import "./Certificate.css";
 import medinilogo from "../../src/assets/landingpageimages/medini_new_logo.png";
 import faceArt from "../../src/assets/certificate/sidebar.png";
 import signImg from "../../src/assets/certificate/sign.jpeg";
+import { buildCertFromCourse } from "../../src/utils/certificateData";
 
 export default function Certificate({ courseId, course }) {
   const [loading, setLoading] = useState(!course);
@@ -23,49 +24,6 @@ export default function Certificate({ courseId, course }) {
       fetchCertificate();
     }
   }, [courseId, course]);
-
-  // Reads whatever the app already stored about the logged-in student
-  // (adjust the localStorage key/shape once you confirm what login saves).
-  const getStoredStudent = () => {
-    try {
-      const raw =
-        localStorage.getItem("user") ||
-        localStorage.getItem("student") ||
-        localStorage.getItem("studentData");
-
-      return raw ? JSON.parse(raw) : {};
-    } catch {
-      return {};
-    }
-  };
-
-  const buildCertFromCourse = (course) => {
-    const student = getStoredStudent();
-
-    let duration = "";
-    if (course.startDate && course.endDate) {
-      const start = new Date(course.startDate);
-      const end = new Date(course.endDate);
-      const days =
-        Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
-      duration = `${days} day${days !== 1 ? "s" : ""}`;
-    }
-
-    return {
-      studentName:
-        student.name || student.studentName || "Demo Student",
-      department: student.department || "Computer Science & Engineering",
-      college:
-        student.college ||
-        student.collegeName ||
-        "PDA College of Engineering, Kalaburagi",
-      usn: student.usn || student.aidNumber || "1PD21CS000",
-      courseName: course.title || "Demo Course",
-      duration: duration || "10 days",
-      certificationNumber: course.courseId || "DEMO-CERT-0001",
-      issuedDate: course.endDate || new Date().toISOString(),
-    };
-  };
 
   const fetchCertificate = async () => {
     try {
@@ -123,7 +81,7 @@ export default function Certificate({ courseId, course }) {
 
   const studentName = cert.studentName || cert.name || "";
   const department = cert.department || "";
-  const college = cert.college || cert.collegeName || "PDA College of Engineering, Kalaburagi";
+  const college = cert.college || cert.collegeName || "";
   const usn = cert.usn || cert.aidNumber || cert.usnOrAid || "";
   const courseName = cert.courseName || cert.course?.title || "";
   const duration = cert.duration || "";

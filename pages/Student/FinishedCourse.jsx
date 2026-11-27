@@ -1,6 +1,22 @@
 import { useEffect, useState } from "react";
 import api from "../../src/services/api";
+import Certificate from "../../components/Student/Certificate";
 import Civil_Certificate from "../../components/Student/Civil_Certificate";
+import Mechanical_Certificate from "../../components/Student/Mechanical_Certificate";
+import { normalizeDepartment } from "../../src/utils/certificateData";
+
+// Picks the certificate design from the department in the STUDENT'S Excel row
+// (the backend expands IT / ME / CV into the full department name).
+// Civil -> Civil design, Mechanical -> Mechanical design,
+// anything else (Information Technology etc.) -> the original design.
+const getCertificateComponent = (course) => {
+  const department = normalizeDepartment(
+    course.studentDepartment || course.department
+  );
+  if (/civil/i.test(department)) return Civil_Certificate;
+  if (/mechanical/i.test(department)) return Mechanical_Certificate;
+  return Certificate;
+};
 
 export default function FinishedCourse() {
   const [loading, setLoading] = useState(true);
@@ -48,6 +64,8 @@ export default function FinishedCourse() {
   };
 
   if (selectedCourse) {
+    const CertificateView = getCertificateComponent(selectedCourse);
+
     return (
       <div>
         <button
@@ -67,7 +85,7 @@ export default function FinishedCourse() {
           ← Back to Finished Courses
         </button>
 
-        <Civil_Certificate course={selectedCourse} />
+        <CertificateView course={selectedCourse} />
       </div>
     );
   }

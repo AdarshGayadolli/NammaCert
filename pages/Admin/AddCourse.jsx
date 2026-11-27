@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import CourseTypeDropdown from "../../components/Admin/CourseTypeDropdown";
 import InstructorDropdown from "../../components/Admin/InstructorDropdown";
 import LevelDropdown from "../../components/Admin/LevelDropdown";
+import DepartmentDropdown from "../../components/Admin/DepartmentDropdown";
 import api from "../../src/services/api";
 import "./AddCourse.css";
 
@@ -13,6 +14,7 @@ const AddCourse = () => {
     startDate: "",
     endDate: "",
     level: "",
+    department: "", // decides which certificate design the student gets
     duration: {
       value: "",
       unit: "Months",
@@ -45,6 +47,11 @@ const AddCourse = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg("");
+
+    if (!formData.department) {
+      setErrorMsg("Please select a department.");
+      return;
+    }
 
     try {
       setLoading(true);
@@ -186,6 +193,19 @@ const AddCourse = () => {
             <option value="Months">Months</option>
             <option value="Years">Years</option>
           </select>
+        </div>
+
+        {/* ROW 4 */}
+        <div className="row">
+          <DepartmentDropdown
+            value={formData.department}
+            onChange={(val) =>
+              setFormData((prev) => ({
+                ...prev,
+                department: val,
+              }))
+            }
+          />
         </div>
 
         <button className="btn" disabled={loading}>
