@@ -68,9 +68,10 @@ export const buildCertFromCourse = (course) => {
     studentName: course.studentName || user.name || user.studentName || "",
     usn: course.usn || "",
 
-    // Department from the student's Excel row, printed in full (ME -> Mechanical Engineering)
+    // Department the admin chose for this course (falls back to the student's Excel
+    // department), printed in full (ME -> Mechanical Engineering)
     department: normalizeDepartment(
-      course.studentDepartment || course.department || course.courseDepartment
+      course.courseDepartment || course.studentDepartment || course.department
     ),
 
     // Entered by the admin on the Create Course page

@@ -5,13 +5,14 @@ import Civil_Certificate from "../../components/Student/Civil_Certificate";
 import Mechanical_Certificate from "../../components/Student/Mechanical_Certificate";
 import { normalizeDepartment } from "../../src/utils/certificateData";
 
-// Picks the certificate design from the department in the STUDENT'S Excel row
-// (the backend expands IT / ME / CV into the full department name).
+// Picks the certificate design from the department the admin chose for THIS course
+// (falls back to the student's Excel department for older courses with none).
+// IT / ME / CV are expanded into the full department name.
 // Civil -> Civil design, Mechanical -> Mechanical design,
 // anything else (Information Technology etc.) -> the original design.
 const getCertificateComponent = (course) => {
   const department = normalizeDepartment(
-    course.studentDepartment || course.department
+    course.courseDepartment || course.studentDepartment || course.department
   );
   if (/civil/i.test(department)) return Civil_Certificate;
   if (/mechanical/i.test(department)) return Mechanical_Certificate;
