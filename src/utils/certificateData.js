@@ -85,3 +85,20 @@ export const buildCertFromCourse = (course) => {
     issuedDate: course.endDate || new Date().toISOString(),
   };
 };
+
+// 2026-08-03  ->  "03rd Aug. 2026"
+const MONTHS = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "Jun.", "Jul.", "Aug.", "Sep.", "Oct.", "Nov.", "Dec."];
+
+export const formatIssueDate = (value) => {
+  if (!value) return "";
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+
+  const day = date.getDate();
+  const lastTwo = day % 100;
+  const suffix =
+    lastTwo >= 11 && lastTwo <= 13 ? "th" : { 1: "st", 2: "nd", 3: "rd" }[day % 10] || "th";
+
+  return `${String(day).padStart(2, "0")}${suffix} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+};

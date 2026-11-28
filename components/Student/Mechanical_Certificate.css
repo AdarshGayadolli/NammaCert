@@ -331,6 +331,153 @@
   font-weight: 700;
 }
 
+/* ===== New layout (banner / body / partner + signature footer / QR) ===== */
+
+/* Banner starts at the panel's left edge and stops short of the right edge */
+.mechanical-cert-right {
+  padding-right: 10mm;
+}
+
+.mechanical-cert-banner {
+  margin: 8mm 0 0 -12mm;
+}
+
+/* "of Completion" sits on the right under the banner */
+.mechanical-cert-subtitle {
+  text-align: right;
+  margin: 3mm 26mm 5mm 0;
+}
+
+/* Wording: one line per statement, evenly spaced */
+.mechanical-cert-body p.mechanical-cert-tpl {
+  line-height: 1.85;
+  margin: 0;
+}
+
+.mechanical-cert-body p.mechanical-cert-tpl-gap {
+  margin-top: 12px;
+}
+
+/* "Certification Number: [no.] | Issued on : [date]" - one centered line, with a clear gap above */
+.mechanical-cert-body p.mechanical-cert-meta {
+  display: block; /* an older rule made this line a flex row that pushed the number to the middle */
+  text-align: center;
+  white-space: nowrap;
+  margin-top: 30px !important;
+}
+
+.mechanical-cert-body p.mechanical-cert-meta .mechanical-cert-line {
+  border-bottom: 1px solid #333;
+}
+
+/* Bottom row: partner logo on the left, signature + seal on the right */
+.mechanical-cert-footer {
+  margin-top: auto;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 4mm 0 2mm;
+}
+
+.mechanical-cert-partner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mechanical-cert-partner-img {
+  display: block;
+  height: 24mm;
+  width: auto;
+}
+
+.mechanical-cert-partner-label {
+  margin-top: 2mm;
+  font-family: "CertBody", "Arial Rounded MT Bold", "Nunito Sans", "Trebuchet MS", "Century Gothic", Arial, sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  color: #1a4f8f;
+}
+
+.mechanical-cert-signblock {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-right: 20mm; /* room for the stamp on the right of the signature */
+}
+
+.mechanical-cert-sign-art {
+  display: flex;
+  align-items: center;
+}
+
+.mechanical-cert-sign-img {
+  display: block;
+  height: 22mm;
+  width: auto;
+  margin: 0;
+}
+
+/* Stamp: top-right of the signature block, its left edge just touching the end of the signature */
+.mechanical-cert-stamp {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: block;
+  height: 26mm;
+  width: auto;
+  margin: 0;
+}
+
+.mechanical-cert-signatory-name,
+.mechanical-cert-signatory-line {
+  margin: 0;
+  font-family: "CertBody", "Arial Rounded MT Bold", "Nunito Sans", "Trebuchet MS", "Century Gothic", Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #1a1a1a;
+}
+
+.mechanical-cert-signatory-name {
+  margin-top: 2mm;
+}
+
+.mechanical-cert-signatory-company {
+  color: #1a4f8f;
+}
+
+/* QR code + link on the left panel, above the small print */
+.mechanical-cert-qr {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 30mm;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2mm;
+}
+
+.mechanical-cert-qr-img {
+  display: block;
+  width: 34mm;
+  height: auto;
+  background: #fff;
+}
+
+.mechanical-cert-qr-url {
+  color: #fff;
+  font-family: "CertBody", "Arial Rounded MT Bold", "Nunito Sans", "Trebuchet MS", "Century Gothic", Arial, sans-serif;
+  font-size: 8px;
+  letter-spacing: 0.02em;
+}
+
 /* Print settings */
 @media print {
   .no-print {

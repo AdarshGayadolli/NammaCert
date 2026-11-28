@@ -2,9 +2,19 @@ import { useEffect, useState } from "react";
 import api from "../../src/services/api";
 import "./Civil_Certificate.css";
 import medinilogo from "../../src/assets/landingpageimages/medini_new_logo.png";
-import faceArt from "../../src/assets/certificate/civil_sidebar.png";
+import faceArt from "../../src/assets/certificate/allcert.jpeg";
 import signImg from "../../src/assets/certificate/sign.jpeg";
-import { buildCertFromCourse } from "../../src/utils/certificateData";
+import { buildCertFromCourse, formatIssueDate } from "../../src/utils/certificateData";
+
+// The QR, partner logo and seal are looked up in src/assets/certificate/ first,
+// then in public/certificate/. A missing picture never breaks the build.
+const certImages = import.meta.glob(
+  "../../src/assets/certificate/{qr,partner,certstamp}.png",
+  { eager: true, import: "default" }
+);
+
+const pickImage = (name) =>
+  certImages[`../../src/assets/certificate/${name}.png`] || `/certificate/${name}.png`;
 
 export default function Civil_Certificate({ courseId, course }) {
   const [loading, setLoading] = useState(!course);
@@ -86,19 +96,26 @@ export default function Civil_Certificate({ courseId, course }) {
   const courseName = cert.courseName || cert.course?.title || "";
   const duration = cert.duration || "";
   const certificationNumber = cert.certificationNumber || cert.certNumber || "";
-  const issuedDate = cert.issuedDate
-    ? new Date(cert.issuedDate).toLocaleDateString()
-    : "";
+  const issuedDate = formatIssueDate(cert.issuedDate);
 
   const signatoryName = cert.signatoryName || "Pradeep Kallur";
-  const signatoryTitle = cert.signatoryTitle || "Co Founder & Managing Director";
+  const signatoryTitle = cert.signatoryTitle || "Managing Director";
   const signatoryCompany = cert.signatoryCompany || "Medini Technologies";
 
-  const Line = ({ value, minWidth = 160 }) => (
-    <span className="civil-cert-line" style={{ minWidth }}>
-      {value || "\u00A0"}
-    </span>
+  const Line = ({ value }) => (
+    <span className="civil-cert-line">{value || "\u00A0"}</span>
   );
+
+  // If a picture is not found, it is simply hidden.
+  const qrImg = pickImage("qr");
+  const partnerImg = pickImage("partner");
+  const stampImg = pickImage("certstamp");
+  const hideImage = (e) => {
+    e.currentTarget.style.display = "none";
+  };
+  const hideParent = (e) => {
+    e.currentTarget.parentElement.style.display = "none";
+  };
 
   return (
     <div className="civil-cert-page-wrapper">
@@ -116,6 +133,11 @@ export default function Civil_Certificate({ courseId, course }) {
             alt="Medini Technologies"
             className="civil-cert-logo"
           />
+
+          <div className="civil-cert-qr">
+              <img src={qrImg} alt="Verify this certificate" className="civil-cert-qr-img" onError={hideParent} />
+              <span className="civil-cert-qr-url">https://skillcertverify.com</span>
+            </div>
 
           <p className="civil-cert-footnote">
             Medini and Medini logo are the registered trademarks or trademarks
@@ -135,58 +157,64 @@ export default function Civil_Certificate({ courseId, course }) {
             <h1 className="civil-cert-title">Certificate</h1>
           </div>
 
-          <h2 className="civil-cert-subtitle">
-            <span className="civil-cert-subtitle-spacer" aria-hidden="true">
-              Certificate
-            </span>
-            of Completion
-          </h2>
+          <h2 className="civil-cert-subtitle">of Completion</h2>
 
           <div className="civil-cert-body">
             <p className="civil-cert-tpl">
-              This is to certify that{" "}
-              <Line value={studentName} minWidth={180} /> from the Department
-              of <Line value={department} minWidth={180} />, of{" "}
-              <Line value={college} minWidth={220} />, bearing USN/AID No.:{" "}
-              <Line value={usn} minWidth={120} />, has successfully completed
-              the training program on{" "}
-              <Line value={courseName} minWidth={160} />
+              This is to certify that Mr./Miss. <Line value={studentName} />,
             </p>
 
             <p className="civil-cert-tpl">
-              The candidate has successfully fulfilled all practical
-              requirements of the program during the training period.
+              from the department of “<Line value={department} />”
             </p>
 
             <p className="civil-cert-tpl">
-              The duration for the course was:{" "}
-              <Line value={duration} minWidth={80} />
+              from <Line value={college} />, bearing USN.: <Line value={usn} />.
+            </p>
+
+            <p className="civil-cert-tpl">
+              Has successfully completed the training program on{" "}
+              <Line value={courseName} />.
             </p>
 
             <p className="civil-cert-tpl civil-cert-tpl-gap">
-              Certification Number:{" "}
-              <Line value={certificationNumber} minWidth={100} />
+              The candidate has successfully fulfilled the requirements of the
+              programme through {duration ? `${duration} of ` : ""}dedicated
+              training and hands-on learning, demonstrating a commitment to
+              skill development and practical excellence.
             </p>
 
-            <p className="civil-cert-tpl">
-              We appreciate the participant’s dedication, commitment, and
-              successful completion of the program and wish him/her success in
+            <p className="civil-cert-tpl civil-cert-tpl-gap">
+              We appreciate the participant dedication, commitment &amp;
+              successful completion of the program. We wish him/her success in
               his/her future endeavours.
             </p>
 
-            <p className="civil-cert-tpl">
-              <u>Issued Date:</u> <Line value={issuedDate} minWidth={90} />
+            <p className="civil-cert-tpl civil-cert-meta">
+              Certification Number: <Line value={certificationNumber} /> | Issued
+              on : {issuedDate}
             </p>
           </div>
 
-          <p className="civil-cert-congrats">Congratulations!</p>
+          <div className="civil-cert-footer">
+            <div className="civil-cert-partner">
+              <img
+                  src={partnerImg}
+                  alt="Strategic Academic Partner"
+                  className="civil-cert-partner-img"
+                  onError={hideImage}
+                />
+              <span className="civil-cert-partner-label">Strategic Academic Partner</span>
+            </div>
 
-          <div className="civil-cert-signature">
-            <div className="civil-cert-signature-inner">
-              <img src={signImg} alt={signatoryName} className="civil-cert-sign-img" />
+            <div className="civil-cert-signblock">
+              <div className="civil-cert-sign-art">
+                <img src={signImg} alt={signatoryName} className="civil-cert-sign-img" />
+                <img src={stampImg} alt="" className="civil-cert-stamp" onError={hideImage} />
+              </div>
               <p className="civil-cert-signatory-name">{signatoryName}</p>
-              <p>{signatoryTitle}</p>
-              <p>{signatoryCompany}</p>
+              <p className="civil-cert-signatory-line">{signatoryTitle}</p>
+              <p className="civil-cert-signatory-line civil-cert-signatory-company">{signatoryCompany}</p>
             </div>
           </div>
         </div>
