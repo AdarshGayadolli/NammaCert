@@ -1,5 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@1,600&family=Tangerine:wght@700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Jost:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Sorts+Mill+Goudy&display=swap');
 
 .civil-cert-page-wrapper {
   display: flex;
@@ -314,10 +316,8 @@
   box-decoration-break: clone;
 }
 
-/* Body text font, in order of preference:
-   1. Arial Rounded MT Bold  2. Nunito Sans  3. Trebuchet MS  4. Century Gothic
-   "CertBody" points at the installed Arial Rounded MT Bold and marks it as the
-   bold face, so the browser does not add fake extra boldness. */
+/* Keeps the small texts (partner label, signature lines, QR link) exactly as before:
+   points at the installed Arial Rounded MT Bold and marks it as the bold face. */
 @font-face {
   font-family: "CertBody";
   src: local("Arial Rounded MT Bold"), local("ArialRoundedMTBold");
@@ -325,10 +325,30 @@
   font-style: normal;
 }
 
-.civil-cert-body p.civil-cert-tpl,
+/* Body text font: Futura MT BT (falls back to other Futura-style fonts; Jost loads online) */
+.civil-cert-body p.civil-cert-tpl {
+  font-family: "Futura MT BT", "Futura Md BT", "Futura Medium", "Futura", "Jost", "Century Gothic", Arial, sans-serif;
+  font-weight: 500;
+}
+
 .civil-cert-body p.civil-cert-tpl .civil-cert-line {
-  font-family: "CertBody", "Arial Rounded MT Bold", "Nunito Sans", "Trebuchet MS", "Century Gothic", Arial, sans-serif;
+  font-family: "Futura MT BT", "Futura Md BT", "Futura Medium", "Futura", "Jost", "Century Gothic", Arial, sans-serif;
   font-weight: 700;
+}
+
+/* "Certificate": Old English Text MT Regular (falls back to the blackletter already loaded) */
+.civil-cert-title {
+  font-family: "Old English Text MT", "UnifrakturMaguntia", "Playfair Display", Georgia, serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+/* "of Completion": old-style serif in dark teal, like the sample */
+.civil-cert-subtitle {
+  font-family: "Goudy Old Style", "Goudy Handtooled BT", "Goudy Old Style BT", "Sorts Mill Goudy", "Goudy Bookletter 1911", Georgia, serif;
+  font-weight: 700;
+  font-style: normal;
+  color: #1b4046;
 }
 
 /* ===== New layout (banner / body / partner + signature footer / QR) ===== */
@@ -392,6 +412,8 @@
   display: block;
   height: 24mm;
   width: auto;
+  max-width: 42mm;
+  object-fit: contain;
 }
 
 .civil-cert-partner-label {
@@ -466,7 +488,7 @@
 
 .civil-cert-qr-img {
   display: block;
-  width: 34mm;
+  width: 25mm;
   height: auto;
   background: #fff;
 }
@@ -474,7 +496,7 @@
 .civil-cert-qr-url {
   color: #fff;
   font-family: "CertBody", "Arial Rounded MT Bold", "Nunito Sans", "Trebuchet MS", "Century Gothic", Arial, sans-serif;
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.02em;
 }
 

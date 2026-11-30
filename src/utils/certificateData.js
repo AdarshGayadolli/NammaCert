@@ -81,6 +81,9 @@ export const buildCertFromCourse = (course) => {
       formatDuration(course.duration) ||
       durationFromDates(course.startDate, course.endDate),
 
+    // Logo the admin uploaded on the Create Course page (shown above "Strategic Academic Partner")
+    partnerLogo: course.partnerLogo || "",
+
     certificationNumber: course.courseId || "",
     issuedDate: course.endDate || new Date().toISOString(),
   };

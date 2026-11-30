@@ -9,12 +9,17 @@ import { buildCertFromCourse, formatIssueDate } from "../../src/utils/certificat
 // The QR, partner logo and seal are looked up in src/assets/certificate/ first,
 // then in public/certificate/. A missing picture never breaks the build.
 const certImages = import.meta.glob(
-  "../../src/assets/certificate/{qr,partner,certstamp}.png",
+  "../../src/assets/certificate/{SKILLCERTVERIFY,skillcertverify,partner,certstamp}.png",
   { eager: true, import: "default" }
 );
 
-const pickImage = (name) =>
-  certImages[`../../src/assets/certificate/${name}.png`] || `/certificate/${name}.png`;
+const pickImage = (...names) => {
+  for (const name of names) {
+    const found = certImages[`../../src/assets/certificate/${name}.png`];
+    if (found) return found;
+  }
+  return `/certificate/${names[0]}.png`;
+};
 
 export default function Mechanical_Certificate({ courseId, course }) {
   const [loading, setLoading] = useState(!course);
@@ -107,8 +112,8 @@ export default function Mechanical_Certificate({ courseId, course }) {
   );
 
   // If a picture is not found, it is simply hidden.
-  const qrImg = pickImage("qr");
-  const partnerImg = pickImage("partner");
+  const qrImg = pickImage("SKILLCERTVERIFY", "skillcertverify");
+  const partnerImg = cert.partnerLogo || pickImage("partner");
   const stampImg = pickImage("certstamp");
   const hideImage = (e) => {
     e.currentTarget.style.display = "none";

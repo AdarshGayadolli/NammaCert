@@ -25,6 +25,8 @@ const AddCourse = () => {
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [logoFile, setLogoFile] = useState(null);
+  const [logoInputKey, setLogoInputKey] = useState(0);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -44,6 +46,37 @@ const AddCourse = () => {
     }));
   };
 
+  // Shrinks the chosen logo (max 400px, keeps transparency) so it stays small
+  const shrinkImage = (file) =>
+    new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+
+      img.onload = () => {
+        const scale = Math.min(1, 400 / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas
+          .getContext("2d")
+          .drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+
+        canvas.toBlob(
+          (blob) =>
+            blob ? resolve(blob) : reject(new Error("Could not read the logo image")),
+          "image/png"
+        );
+      };
+
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error("Could not read the logo image"));
+      };
+
+      img.src = url;
+    });
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg("");
@@ -60,9 +93,38 @@ const AddCourse = () => {
       // restriction; backend validates it if needed.
       // instituteName is sent for Academic courses, productName for
       // Retail courses — backend expects whichever applies.
-      await api.post("/admin/courses", {
+      const res = await api.post("/admin/courses", {
         ...formData,
       });
+
+      // Optional: save the "Strategic Academic Partner" logo for the certificate
+      if (logoFile) {
+        const newCourseId = res?.data?.data?.courseId;
+
+        try {
+          if (!newCourseId) throw new Error("Course ID missing in response");
+
+          const logoBlob = await shrinkImage(logoFile);
+          const logoData = new FormData();
+          logoData.append("logo", logoBlob, "partner-logo.png");
+
+          await api.post(`/admin/courses/${newCourseId}/logo`, logoData, {
+            headers: { "Content-Type": "multipart/form-data" },
+          });
+        } catch (logoError) {
+          console.error(logoError);
+          alert(
+            "Course created, but the partner logo could not be saved: " +
+              (logoError?.response?.data?.message || logoError.message)
+          );
+          setLogoFile(null);
+          setLogoInputKey((k) => k + 1);
+          return;
+        }
+
+        setLogoFile(null);
+        setLogoInputKey((k) => k + 1);
+      }
 
       alert("Course created successfully");
     } catch (err) {
@@ -205,6 +267,21 @@ const AddCourse = () => {
                 department: val,
               }))
             }
+          />
+        </div>
+
+        {/* ROW 5 - partner logo (optional) */}
+        <div className="row">
+          <label className="meta" style={{ whiteSpace: "nowrap" }}>
+            Strategic Academic Partner logo (optional)
+          </label>
+
+          <input
+            key={logoInputKey}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="input"
+            onChange={(e) => setLogoFile(e.target.files[0] || null)}
           />
         </div>
 
