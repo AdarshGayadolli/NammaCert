@@ -359,7 +359,9 @@
 }
 
 .cert-banner {
-  margin: 8mm 0 0 -12mm;
+  margin: 8mm 0 0 -3.8mm; /* gap between the side image and the banner, as in the design */
+  padding-left: 3.8mm;    /* keeps "Certificate" exactly where it was */
+  background: #113c41;    /* flat dark teal from the design */
 }
 
 /* "of Completion" sits on the right under the banner */
