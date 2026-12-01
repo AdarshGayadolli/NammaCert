@@ -162,7 +162,12 @@ export default function Certificate({ courseId, course }) {
             <h1 className="cert-title">Certificate</h1>
           </div>
 
-          <h2 className="cert-subtitle">of Completion</h2>
+          <h2 className="cert-subtitle">
+            <span className="cert-subtitle-spacer" aria-hidden="true">
+              Certificate
+            </span>
+            of Completion
+          </h2>
 
           <div className="cert-body">
             <p className="cert-tpl">

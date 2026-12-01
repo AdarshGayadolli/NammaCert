@@ -162,7 +162,12 @@ export default function Mechanical_Certificate({ courseId, course }) {
             <h1 className="mechanical-cert-title">Certificate</h1>
           </div>
 
-          <h2 className="mechanical-cert-subtitle">of Completion</h2>
+          <h2 className="mechanical-cert-subtitle">
+            <span className="mechanical-cert-subtitle-spacer" aria-hidden="true">
+              Certificate
+            </span>
+            of Completion
+          </h2>
 
           <div className="mechanical-cert-body">
             <p className="mechanical-cert-tpl">

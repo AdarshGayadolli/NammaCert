@@ -162,7 +162,12 @@ export default function Civil_Certificate({ courseId, course }) {
             <h1 className="civil-cert-title">Certificate</h1>
           </div>
 
-          <h2 className="civil-cert-subtitle">of Completion</h2>
+          <h2 className="civil-cert-subtitle">
+            <span className="civil-cert-subtitle-spacer" aria-hidden="true">
+              Certificate
+            </span>
+            of Completion
+          </h2>
 
           <div className="civil-cert-body">
             <p className="civil-cert-tpl">

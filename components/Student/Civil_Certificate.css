@@ -334,6 +334,7 @@
 .civil-cert-body p.civil-cert-tpl .civil-cert-line {
   font-family: "Futura MT BT", "Futura Md BT", "Futura Medium", "Futura", "Jost", "Century Gothic", Arial, sans-serif;
   font-weight: 700;
+  color: #1a1a1a;
 }
 
 /* "Certificate": Old English Text MT Regular (falls back to the blackletter already loaded) */
@@ -343,10 +344,10 @@
   font-style: normal;
 }
 
-/* "of Completion": old-style serif in dark teal, like the sample */
+/* "of Completion": Poor Richard (falls back to similar old-style serifs), dark teal */
 .civil-cert-subtitle {
-  font-family: "Goudy Old Style", "Goudy Handtooled BT", "Goudy Old Style BT", "Sorts Mill Goudy", "Goudy Bookletter 1911", Georgia, serif;
-  font-weight: 700;
+  font-family: "Poor Richard", "Goudy Old Style", "Goudy Handtooled BT", "Sorts Mill Goudy", "Goudy Bookletter 1911", Georgia, serif;
+  font-weight: 400;
   font-style: normal;
   color: #1b4046;
 }
@@ -359,15 +360,25 @@
 }
 
 .civil-cert-banner {
-  margin: 8mm 0 0 -3.8mm; /* gap between the side image and the banner, as in the design */
+  margin: 8mm -10mm 0 -3.8mm; /* gap on the left (side image); touches the right edge, as in the design */
   padding-left: 3.8mm;    /* keeps "Certificate" exactly where it was */
   background: #113c41;    /* flat dark teal from the design */
+  padding-top: 2mm;      /* shorter banner (was 4mm) */
+  padding-bottom: 2mm;   /* shorter banner (was 6mm) */
 }
 
 /* "of Completion" sits on the right under the banner */
 .civil-cert-subtitle {
-  text-align: right;
-  margin: 3mm 26mm 5mm 0;
+  text-align: left;
+  margin: 3mm 0 5mm 20mm; /* same left position as "Certificate"; the spacer then pushes it to the end of that word */
+  overflow: visible;
+}
+
+/* Invisible copy of "Certificate" in the title's own font, so "of Completion" starts right where the title ends */
+.civil-cert-subtitle-spacer {
+  font-family: "Old English Text MT", "UnifrakturMaguntia", "Playfair Display", Georgia, serif;
+  font-weight: 400;
+  font-style: normal;
 }
 
 /* Wording: one line per statement, evenly spaced */
@@ -423,7 +434,7 @@
   font-family: "CertBody", "Arial Rounded MT Bold", "Nunito Sans", "Trebuchet MS", "Century Gothic", Arial, sans-serif;
   font-size: 9px;
   font-weight: 700;
-  color: #1a4f8f;
+  color: #1a1a1a;
 }
 
 .civil-cert-signblock {
@@ -431,7 +442,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding-right: 20mm; /* room for the stamp on the right of the signature */
+  padding-right: 27mm; /* room for the stamp beside the signature (stamp is 23mm wide), so they do not overlap */
 }
 
 .civil-cert-sign-art {
@@ -472,7 +483,7 @@
 }
 
 .civil-cert-signatory-company {
-  color: #1a4f8f;
+  color: #1a1a1a;
 }
 
 /* QR code + link on the left panel, above the small print */
