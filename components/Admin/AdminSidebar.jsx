@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   Search,
   PlusCircle,
+  UserPlus,
   BarChart3
 } from "lucide-react";
 
@@ -42,6 +43,11 @@ export default function AdminSidebar() {
       <NavLink to="/admin/add-course">
         <PlusCircle size={20} />
         Add Course
+      </NavLink>
+
+      <NavLink to="/admin/add-trainer">
+        <UserPlus size={20} />
+        Add Trainer
       </NavLink>
 
       <NavLink to="/admin/evaluation-report">

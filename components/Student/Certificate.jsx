@@ -21,7 +21,7 @@ const pickImage = (...names) => {
   return `/certificate/${names[0]}.png`;
 };
 
-export default function Certificate({ courseId, course }) {
+export default function Certificate({ courseId, course, autoPrint = true }) {
   const [loading, setLoading] = useState(!course);
   const [error, setError] = useState("");
   const [cert, setCert] = useState(null);
@@ -73,7 +73,7 @@ export default function Certificate({ courseId, course }) {
   // Auto-trigger the download once the certificate is rendered, so the
   // student only has to click "Download" once from the course list.
   useEffect(() => {
-    if (!loading && !error && cert) {
+    if (autoPrint && !loading && !error && cert) {
       const timer = setTimeout(() => {
         window.print();
       }, 600);

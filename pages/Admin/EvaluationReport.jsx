@@ -1,5 +1,630 @@
-export default function EvaluationReport(){
+import { useEffect, useState } from "react";
+import api from "../../src/services/api";
+import Certificate from "../../components/Student/Certificate";
+import Civil_Certificate from "../../components/Student/Civil_Certificate";
+import Mechanical_Certificate from "../../components/Student/Mechanical_Certificate";
+import { normalizeDepartment } from "../../src/utils/certificateData";
+import "./EvaluationReport.css";
 
-    return <h1>Evaluation Report</h1>
+const show = (value) =>
+  value === undefined || value === null || value === "" ? "-" : value;
 
+const formatDate = (value) =>
+  value ? new Date(value).toLocaleDateString() : "-";
+
+// { value: 40, unit: "Hours" } -> "40 Hours"
+const formatHours = (duration) =>
+  duration && duration.value
+    ? `${duration.value} ${duration.unit || ""}`.trim()
+    : "-";
+
+// Same rule as the student's Finished Courses page: the design follows the course department
+const getCertificateComponent = (course) => {
+  const department = normalizeDepartment(
+    course.courseDepartment || course.studentDepartment || course.department
+  );
+  if (/civil/i.test(department)) return Civil_Certificate;
+  if (/mechanical/i.test(department)) return Mechanical_Certificate;
+  return Certificate;
+};
+
+// Average of the rating questions of one course (weighted by number of answers)
+const courseAverage = (report) => {
+  let total = 0;
+  let count = 0;
+
+  (report?.questions || []).forEach((question) => {
+    if (question.averageRating !== null && question.averageRating !== undefined) {
+      total += question.averageRating * question.responseCount;
+      count += question.responseCount;
+    }
+  });
+
+  return count ? Math.round((total / count) * 100) / 100 : null;
+};
+
+const errorText = (result, fallback) =>
+  result?.reason?.response?.data?.message || fallback;
+
+function QuestionStats({ question }) {
+  const entries = Object.entries(question.distribution || {});
+  const hasAverage =
+    question.averageRating !== null && question.averageRating !== undefined;
+
+  return (
+    <div className="eval-question">
+      <p className="eval-question-text">{question.text}</p>
+
+      {hasAverage && (
+        <p className="eval-rating">
+          Average rating: <strong>{question.averageRating}</strong> / 5 (
+          {question.responseCount} answers)
+        </p>
+      )}
+
+      {question.type === "text" ? (
+        entries.length === 0 ? (
+          <p className="eval-muted">No comments</p>
+        ) : (
+          <ul className="eval-comments">
+            {entries.map(([text, count]) => (
+              <li key={text}>
+                “{text}”{count > 1 ? ` (x${count})` : ""}
+              </li>
+            ))}
+          </ul>
+        )
+      ) : (
+        entries.length > 0 && (
+          <p className="eval-distribution">
+            {entries.map(([answer, count]) => `${answer}: ${count}`).join("   |   ")}
+          </p>
+        )
+      )}
+    </div>
+  );
+}
+
+export default function EvaluationReport() {
+  const [trainers, setTrainers] = useState([]);
+  const [trainersLoading, setTrainersLoading] = useState(true);
+  const [trainersError, setTrainersError] = useState("");
+
+  const [searchText, setSearchText] = useState("");
+  const [message, setMessage] = useState("");
+  const [matches, setMatches] = useState([]);
+
+  const [selected, setSelected] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [feedback, setFeedback] = useState(null);
+  const [feedbackError, setFeedbackError] = useState("");
+  const [courses, setCourses] = useState([]);
+  const [coursesError, setCoursesError] = useState("");
+  const [certData, setCertData] = useState(null);
+  const [certError, setCertError] = useState("");
+
+  const [printItems, setPrintItems] = useState([]);
+
+  // Filters for the certificates PDF ("" = all)
+  const [filterCourse, setFilterCourse] = useState("");
+  const [filterDepartment, setFilterDepartment] = useState("");
+  const [filterInstitution, setFilterInstitution] = useState("");
+
+  // ---------- load the trainer list once ----------
+  useEffect(() => {
+    const loadTrainers = async () => {
+      try {
+        const res = await api.get("/admin/trainers");
+        setTrainers(res?.data?.data || []);
+      } catch (err) {
+        console.error(err);
+        setTrainersError(
+          err?.response?.data?.message || "Unable to load trainers."
+        );
+      } finally {
+        setTrainersLoading(false);
+      }
+    };
+
+    loadTrainers();
+  }, []);
+
+  // ---------- search by trainer name or Trainer ID ----------
+  const handleSearch = (e) => {
+    e.preventDefault();
+
+    const text = searchText.trim();
+    const q = text.toLowerCase();
+
+    setSelected(null);
+    setMatches([]);
+    setMessage("");
+
+    if (!q) {
+      setMessage("Enter a trainer name or Trainer ID.");
+      return;
+    }
+
+    const exactId = trainers.filter(
+      (trainer) => String(trainer.trainerId || "").toLowerCase() === q
+    );
+
+    const list = exactId.length
+      ? exactId
+      : trainers.filter((trainer) =>
+          `${trainer.name || ""} ${trainer.trainerId || ""}`
+            .toLowerCase()
+            .includes(q)
+        );
+
+    if (list.length === 0) {
+      setMessage(`No trainer found for "${text}".`);
+      return;
+    }
+
+    if (list.length === 1) {
+      selectTrainer(list[0]);
+      return;
+    }
+
+    setMatches(list); // several trainers match: let the admin pick one
+  };
+
+  // ---------- load feedback, courses and certificates of one trainer ----------
+  const selectTrainer = async (trainer) => {
+    setSelected(trainer);
+    setMatches([]);
+    setMessage("");
+    setDetailLoading(true);
+    setFeedback(null);
+    setFeedbackError("");
+    setCourses([]);
+    setCoursesError("");
+    setCertData(null);
+    setCertError("");
+    setFilterCourse("");
+    setFilterDepartment("");
+    setFilterInstitution("");
+
+    const [feedbackRes, coursesRes, certRes] = await Promise.allSettled([
+      api.get(`/admin/surveys/trainers/${trainer.trainerId}/report`),
+      api.get("/admin/courses", {
+        params: { trainer: trainer.trainerId, limit: 100 },
+      }),
+      api.get(`/admin/trainers/${trainer.trainerId}/certificates`),
+    ]);
+
+    if (feedbackRes.status === "fulfilled") {
+      setFeedback(feedbackRes.value?.data?.data || null);
+    } else {
+      setFeedbackError(errorText(feedbackRes, "Feedback could not be loaded."));
+    }
+
+    if (coursesRes.status === "fulfilled") {
+      setCourses(coursesRes.value?.data?.data || []);
+    } else {
+      setCoursesError(errorText(coursesRes, "Courses could not be loaded."));
+    }
+
+    if (certRes.status === "fulfilled") {
+      setCertData(certRes.value?.data?.data || null);
+    } else if (certRes.reason?.response?.status === 404) {
+      setCertError(
+        "The certificate list is not available on the server yet (it needs GET /admin/trainers/:trainerId/certificates)."
+      );
+    } else {
+      setCertError(errorText(certRes, "Certificates could not be loaded."));
+    }
+
+    setDetailLoading(false);
+  };
+
+  // ---------- one row per course ----------
+  const feedbackByCourse = new Map(
+    (feedback?.courseReports || []).map((report) => [report.course.courseId, report])
+  );
+  const certByCourse = new Map(
+    (certData?.courses || []).map((course) => [course.courseId, course])
+  );
+
+  const rows = courses.map((course) => {
+    const report = feedbackByCourse.get(course.courseId);
+    const certCourse = certByCourse.get(course.courseId);
+
+    const certificates = certCourse
+      ? certCourse.certificateCount ?? (certCourse.students || []).length
+      : report
+      ? report.responseCount // students who completed the course (survey done)
+      : null;
+
+    return {
+      course,
+      feedbackCount: report ? report.responseCount : null,
+      average: courseAverage(report),
+      certificates,
+    };
+  });
+
+  const totalCertificates = rows.some((row) => row.certificates !== null)
+    ? rows.reduce((sum, row) => sum + (row.certificates || 0), 0)
+    : null;
+
+  // ---------- every student's certificate, with the values used by the filters ----------
+  const allItems = [];
+
+  (certData?.courses || []).forEach((course) => {
+    (course.students || []).forEach((student) => {
+      allItems.push({
+        key: `${course.courseId}-${student.studentId || student.usn || student.name}`,
+        courseId: course.courseId,
+        courseLabel: `${course.title} (${course.courseId})`,
+        institution: course.instituteName || "",
+        // the department printed on the certificate (course department first)
+        department: normalizeDepartment(course.department || student.department),
+        course: {
+          courseId: course.courseId,
+          title: course.title,
+          instituteName: course.instituteName,
+          duration: course.duration,
+          startDate: course.startDate,
+          endDate: course.endDate,
+          courseDepartment: course.department,
+          studentDepartment: student.department,
+          partnerLogo: course.partnerLogo,
+          studentName: student.name || "-",
+          usn: student.usn,
+        },
+      });
+    });
+  });
+
+  const courseOptions = [];
+  const seenCourses = new Set();
+  allItems.forEach((item) => {
+    if (!seenCourses.has(item.courseId)) {
+      seenCourses.add(item.courseId);
+      courseOptions.push({ value: item.courseId, label: item.courseLabel });
+    }
+  });
+
+  const departmentOptions = [
+    ...new Set(allItems.map((item) => item.department).filter(Boolean)),
+  ].sort();
+
+  const institutionOptions = [
+    ...new Set(allItems.map((item) => item.institution).filter(Boolean)),
+  ].sort();
+
+  const filteredItems = allItems.filter(
+    (item) =>
+      (!filterCourse || item.courseId === filterCourse) &&
+      (!filterDepartment || item.department === filterDepartment) &&
+      (!filterInstitution || item.institution === filterInstitution)
+  );
+
+  // ---------- one PDF with the (filtered) students' certificates ----------
+  const handleDownloadCertificates = () => {
+    if (filteredItems.length === 0) return;
+
+    setPrintItems(filteredItems.map(({ key, course }) => ({ key, course })));
+  };
+
+  // Once the certificates are on the page (off-screen), wait for images and fonts, then print
+  useEffect(() => {
+    if (printItems.length === 0) return undefined;
+
+    let cancelled = false;
+    const previousTitle = document.title;
+
+    const finish = () => {
+      document.body.classList.remove("printing-certs");
+      document.title = previousTitle;
+      window.removeEventListener("afterprint", finish);
+      setPrintItems([]);
+    };
+
+    const run = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+
+      const images = Array.from(document.querySelectorAll(".bulk-certs img"));
+      await Promise.all(
+        images.map((img) =>
+          img.complete
+            ? null
+            : new Promise((resolve) => {
+                img.onload = resolve;
+                img.onerror = resolve;
+              })
+        )
+      );
+
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      if (cancelled) return;
+
+      document.title = `Certificates-${selected?.trainerId || "trainer"}`;
+      document.body.classList.add("printing-certs");
+      window.addEventListener("afterprint", finish);
+      window.print();
+    };
+
+    run();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [printItems]);
+
+  // ---------- page ----------
+  return (
+    <div className="eval-page">
+      <div className="eval-content">
+      <h1 className="eval-title">Evaluation Report</h1>
+      <p className="eval-subtitle">
+        Search a trainer by name or Trainer ID to see their feedback and the
+        certificates for the courses they handled
+      </p>
+
+      <form onSubmit={handleSearch} className="eval-search-form">
+        <input
+          type="text"
+          placeholder="Trainer name or Trainer ID"
+          value={searchText}
+          onChange={(e) => setSearchText(e.target.value)}
+          className="eval-search"
+        />
+
+        <button
+          type="submit"
+          className="eval-btn"
+          disabled={trainersLoading}
+        >
+          Search
+        </button>
+      </form>
+
+      {trainersLoading && <p className="eval-muted">Loading trainers...</p>}
+      {trainersError && <p className="eval-error">{trainersError}</p>}
+      {message && <p className="eval-message">{message}</p>}
+
+      {matches.length > 1 && (
+        <div className="eval-card">
+          <p className="eval-card-title">Several trainers match. Choose one:</p>
+          <ul className="eval-matches">
+            {matches.map((trainer) => (
+              <li key={trainer.trainerId}>
+                <button
+                  type="button"
+                  className="eval-match-btn"
+                  onClick={() => selectTrainer(trainer)}
+                >
+                  {show(trainer.name)} <span>{trainer.trainerId}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {selected && (
+        <>
+          {/* TRAINER DETAILS */}
+          <div className="eval-card">
+            <p className="eval-card-title">Trainer details</p>
+            <div className="eval-details">
+              <div><span>Name</span>{show(selected.name)}</div>
+              <div><span>Trainer ID</span>{show(selected.trainerId)}</div>
+              <div><span>Email</span>{show(selected.email)}</div>
+              <div><span>Phone</span>{show(selected.phone)}</div>
+              <div><span>Specialization</span>{show(selected.specialization)}</div>
+              <div><span>Bio</span>{show(selected.bio)}</div>
+            </div>
+          </div>
+
+          {detailLoading && <p className="eval-muted">Loading report...</p>}
+
+          {!detailLoading && (
+            <>
+              {/* SUMMARY */}
+              <div className="eval-stats">
+                <div className="eval-stat">
+                  <span>Courses</span>
+                  <strong>{rows.length}</strong>
+                </div>
+                <div className="eval-stat">
+                  <span>Feedback responses</span>
+                  <strong>{feedback ? feedback.summary.totalResponses : "-"}</strong>
+                </div>
+                <div className="eval-stat">
+                  <span>Average rating</span>
+                  <strong>
+                    {feedback && feedback.summary.averageRating !== null
+                      ? feedback.summary.averageRating
+                      : "-"}
+                  </strong>
+                </div>
+                <div className="eval-stat">
+                  <span>Certificates sent to students</span>
+                  <strong>{totalCertificates === null ? "-" : totalCertificates}</strong>
+                </div>
+              </div>
+
+              {/* COURSES */}
+              <div className="eval-card">
+                <p className="eval-card-title">Courses handled</p>
+                {coursesError && <p className="eval-error">{coursesError}</p>}
+
+                <div className="eval-table-wrap">
+                  <table className="eval-table">
+                    <thead>
+                      <tr>
+                        <th>Course Title</th>
+                        <th>Institution</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Hours</th>
+                        <th>Feedback</th>
+                        <th>Avg Rating</th>
+                        <th>Certificates</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.length === 0 ? (
+                        <tr>
+                          <td colSpan="8" className="eval-empty">
+                            No courses assigned to this trainer
+                          </td>
+                        </tr>
+                      ) : (
+                        rows.map(({ course, feedbackCount, average, certificates }) => (
+                          <tr key={course.courseId}>
+                            <td>
+                              {show(course.title)}
+                              <br />
+                              <small>{course.courseId}</small>
+                            </td>
+                            <td>{show(course.instituteName)}</td>
+                            <td>{formatDate(course.startDate)}</td>
+                            <td>{formatDate(course.endDate)}</td>
+                            <td>{formatHours(course.duration)}</td>
+                            <td>{feedbackCount === null ? "-" : feedbackCount}</td>
+                            <td>{average === null ? "-" : average}</td>
+                            <td>{certificates === null ? "-" : certificates}</td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* CERTIFICATES PDF */}
+              <div className="eval-card">
+                <p className="eval-card-title">Certificates PDF</p>
+                <p className="eval-muted">
+                  One PDF with the certificates of the students who completed
+                  these courses (one page per student). Use the filters to
+                  include only a course, department or institution. In the
+                  print window, choose “Save as PDF”.
+                </p>
+
+                <div className="eval-filters">
+                  <label>
+                    <span>Course title</span>
+                    <select
+                      className="eval-select"
+                      value={filterCourse}
+                      onChange={(e) => setFilterCourse(e.target.value)}
+                    >
+                      <option value="">All courses</option>
+                      {courseOptions.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label>
+                    <span>Department</span>
+                    <select
+                      className="eval-select"
+                      value={filterDepartment}
+                      onChange={(e) => setFilterDepartment(e.target.value)}
+                    >
+                      <option value="">All departments</option>
+                      {departmentOptions.map((department) => (
+                        <option key={department} value={department}>
+                          {department}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label>
+                    <span>Institution</span>
+                    <select
+                      className="eval-select"
+                      value={filterInstitution}
+                      onChange={(e) => setFilterInstitution(e.target.value)}
+                    >
+                      <option value="">All institutions</option>
+                      {institutionOptions.map((institution) => (
+                        <option key={institution} value={institution}>
+                          {institution}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+
+                <button
+                  type="button"
+                  className="eval-btn"
+                  onClick={handleDownloadCertificates}
+                  disabled={filteredItems.length === 0 || printItems.length > 0}
+                >
+                  {printItems.length > 0
+                    ? "Preparing PDF..."
+                    : `Download certificates (${filteredItems.length})`}
+                </button>
+
+                {allItems.length > 0 && filteredItems.length === 0 && (
+                  <p className="eval-muted">
+                    No certificates match these filters.
+                  </p>
+                )}
+
+                {certError && <p className="eval-error">{certError}</p>}
+              </div>
+
+              {/* FEEDBACK */}
+              <div className="eval-card">
+                <p className="eval-card-title">Feedback from students</p>
+                {feedbackError && <p className="eval-error">{feedbackError}</p>}
+
+                {!feedbackError &&
+                  (!feedback || feedback.courseReports.length === 0) && (
+                    <p className="eval-muted">No feedback yet.</p>
+                  )}
+
+                {(feedback?.courseReports || []).map((report) => (
+                  <div className="eval-feedback-course" key={report.course.courseId}>
+                    <h3>
+                      {show(report.course.title)}{" "}
+                      <small>
+                        ({report.course.courseId}) - {report.responseCount} response(s)
+                      </small>
+                    </h3>
+
+                    {report.responseCount === 0 ? (
+                      <p className="eval-muted">No feedback yet for this course.</p>
+                    ) : (
+                      report.questions.map((question) => (
+                        <QuestionStats key={question.questionId} question={question} />
+                      ))
+                    )}
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </>
+      )}
+
+      </div>
+
+      {/* The certificates for the PDF: rendered off-screen, shown only while printing */}
+      {printItems.length > 0 && (
+        <div className="bulk-certs">
+          {printItems.map(({ key, course }) => {
+            const CertificateView = getCertificateComponent(course);
+            return <CertificateView key={key} course={course} autoPrint={false} />;
+          })}
+        </div>
+      )}
+    </div>
+  );
 }

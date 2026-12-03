@@ -8,6 +8,7 @@ import SearchCourse from "../pages/Admin/SearchCourse";
 import AddCourse from "../pages/Admin/AddCourse";
 import EvaluationReport from "../pages/Admin/EvaluationReport";
 import CourseDetails from "../pages/Admin/CourseDetails";
+import AddTrainer from "../pages/Admin/AddTrainer";
 
 import "./AdminLayout.css";
 
@@ -38,6 +39,11 @@ export default function AdminLayout() {
             <Route
               path="add-course"
               element={<AddCourse />}
+            />
+
+            <Route
+              path="add-trainer"
+              element={<AddTrainer />}
             />
 
             <Route

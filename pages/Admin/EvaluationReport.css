@@ -1,0 +1,488 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* ===========================
+   Evaluation Report
+=========================== */
+
+.eval-page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(18px, 2.5vw, 32px);
+}
+
+/* Inter for everything on the page (the off-screen certificates keep their own fonts) */
+.eval-content {
+  font-family: Inter, sans-serif;
+  color: #1f2d33;
+  -webkit-font-smoothing: antialiased;
+}
+
+.eval-content button,
+.eval-content input,
+.eval-content select {
+  font-family: inherit;
+}
+
+/* ---------- Header ---------- */
+
+.eval-title {
+  margin: 0 0 6px;
+  color: #14232a;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.eval-subtitle {
+  max-width: 640px;
+  margin: 0 0 22px;
+  color: #5f6f76;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ---------- Search ---------- */
+
+.eval-search-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 620px;
+  margin-bottom: 18px;
+}
+
+.eval-search {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 16px;
+  color: #1f2d33;
+  background: #fff;
+  border: 1px solid #d5dfe2;
+  border-radius: 10px;
+  font-size: 13px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.eval-search::placeholder {
+  color: #8a9aa1;
+}
+
+.eval-search:focus {
+  border-color: var(--color-primary, #216b61);
+  outline: 0;
+  box-shadow: 0 0 0 4px rgba(33, 107, 97, 0.12);
+}
+
+/* ---------- Buttons ---------- */
+
+.eval-btn {
+  height: 44px;
+  padding: 0 22px;
+  color: #fff;
+  background: var(--color-primary, #216b61);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.eval-btn:hover:not(:disabled) {
+  background: var(--color-primary-dark, #17544c);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(33, 107, 97, 0.25);
+}
+
+.eval-btn:disabled {
+  background: #b6c4c2;
+  cursor: not-allowed;
+}
+
+/* ---------- Messages ---------- */
+
+.eval-muted {
+  margin: 0 0 12px;
+  color: #6b7c83;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.eval-message {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  color: #8a5a00;
+  background: #fff8e6;
+  border: 1px solid #f6e2a8;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.eval-error {
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  color: #b42318;
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* ---------- Cards ---------- */
+
+.eval-card {
+  margin-bottom: 18px;
+  padding: 22px 24px;
+  background: #fff;
+  border: 1px solid #e3eaec;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 28px rgba(16, 24, 40, 0.04);
+}
+
+.eval-card-title {
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  color: #14232a;
+  border-bottom: 1px solid #edf1f2;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ---------- Trainer chooser ---------- */
+
+.eval-matches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eval-match-btn {
+  padding: 10px 14px;
+  color: #1f2d33;
+  background: #f4f7f8;
+  border: 1px solid #dde6e8;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.eval-match-btn span {
+  margin-left: 8px;
+  color: #6b7c83;
+  font-weight: 400;
+}
+
+.eval-match-btn:hover {
+  background: #fff;
+  border-color: var(--color-primary, #216b61);
+}
+
+/* ---------- Trainer details ---------- */
+
+.eval-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px 28px;
+  color: #1f2d33;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.eval-details span {
+  display: block;
+  margin-bottom: 4px;
+  color: #6b7c83;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ---------- Summary cards ---------- */
+
+.eval-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.eval-stat {
+  padding: 18px 20px;
+  background: #fff;
+  border: 1px solid #e3eaec;
+  border-top: 3px solid var(--color-primary, #216b61);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+.eval-stat:nth-child(2) {
+  border-top-color: #2f80c9;
+}
+
+.eval-stat:nth-child(3) {
+  border-top-color: #e0a526;
+}
+
+.eval-stat:nth-child(4) {
+  border-top-color: #7a56c8;
+}
+
+.eval-stat span {
+  display: block;
+  color: #6b7c83;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.eval-stat strong {
+  display: block;
+  margin-top: 8px;
+  color: #14232a;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+/* ---------- Courses table ---------- */
+
+.eval-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e8eef0;
+  border-radius: 12px;
+}
+
+.eval-table {
+  width: 100%;
+  min-width: 920px;
+  border-collapse: collapse;
+}
+
+.eval-table th {
+  padding: 13px 16px;
+  color: #5b6c73;
+  background: #f4f7f8;
+  border-bottom: 1px solid #e3eaec;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.eval-table td {
+  padding: 14px 16px;
+  color: #33454c;
+  border-bottom: 1px solid #edf1f2;
+  font-size: 13px;
+  line-height: 1.5;
+  vertical-align: top;
+}
+
+.eval-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.eval-table tbody tr:hover td {
+  background: #fafcfc;
+}
+
+.eval-table small {
+  color: #7b8c93;
+  font-size: 11px;
+}
+
+/* Feedback, rating and certificate counts are centered */
+.eval-table th:nth-child(n + 6),
+.eval-table td:nth-child(n + 6) {
+  text-align: center;
+}
+
+.eval-empty {
+  padding: 34px !important;
+  color: #6b7c83 !important;
+  text-align: center !important;
+}
+
+/* ---------- Certificates PDF filters ---------- */
+
+.eval-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin: 6px 0 18px;
+}
+
+.eval-filters label span {
+  display: block;
+  margin-bottom: 6px;
+  color: #6b7c83;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.eval-select {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  color: #1f2d33;
+  background: #fff;
+  border: 1px solid #d5dfe2;
+  border-radius: 10px;
+  font-size: 13px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.eval-select:focus {
+  border-color: var(--color-primary, #216b61);
+  outline: 0;
+  box-shadow: 0 0 0 4px rgba(33, 107, 97, 0.12);
+}
+
+/* ---------- Feedback ---------- */
+
+.eval-feedback-course {
+  padding: 18px 0;
+  border-top: 1px solid #edf1f2;
+}
+
+.eval-feedback-course:first-of-type {
+  padding-top: 4px;
+  border-top: 0;
+}
+
+.eval-feedback-course h3 {
+  margin: 0 0 12px;
+  color: #14232a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.eval-feedback-course h3 small {
+  color: #7b8c93;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.eval-question {
+  margin-bottom: 10px;
+  padding: 12px 16px;
+  background: #f6f9f9;
+  border-left: 3px solid var(--color-primary, #216b61);
+  border-radius: 8px;
+}
+
+.eval-question-text {
+  margin: 0 0 6px;
+  color: #14232a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.eval-rating,
+.eval-distribution {
+  margin: 0;
+  color: #44565d;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.eval-rating strong {
+  color: var(--color-primary, #216b61);
+  font-size: 15px;
+}
+
+.eval-comments {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: #44565d;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 640px) {
+  .eval-search-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .eval-card {
+    padding: 18px 16px;
+  }
+}
+
+/* Certificates for the PDF: drawn off-screen so their images load, shown only while printing */
+.bulk-certs {
+  position: absolute;
+  top: 0;
+  left: -10000px;
+  width: 297mm;
+}
+
+@media print {
+  /* Hide the whole admin page except the certificates */
+  body.printing-certs .sidebar,
+  body.printing-certs .admin-header,
+  body.printing-certs .eval-page > *:not(.bulk-certs) {
+    display: none !important;
+  }
+
+  body.printing-certs .admin-layout,
+  body.printing-certs .admin-right,
+  body.printing-certs .admin-content {
+    display: block;
+    min-height: 0;
+    overflow: visible;
+    padding: 0;
+    background: #fff;
+  }
+
+  body.printing-certs .eval-page {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  body.printing-certs .bulk-certs {
+    position: static;
+    left: auto;
+    width: auto;
+  }
+
+  /* One certificate per page (the certificates' own print rule would stack them on top of each other) */
+  body.printing-certs .bulk-certs .cert-page-wrapper,
+  body.printing-certs .bulk-certs .civil-cert-page-wrapper,
+  body.printing-certs .bulk-certs .mechanical-cert-page-wrapper {
+    position: static;
+    display: block;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  body.printing-certs .bulk-certs > :last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}
