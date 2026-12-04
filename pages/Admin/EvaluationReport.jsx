@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import html2canvas from "html2canvas";
+import { jsPDF } from "jspdf";
 import api from "../../src/services/api";
 import Certificate from "../../components/Student/Certificate";
 import Civil_Certificate from "../../components/Student/Civil_Certificate";
@@ -104,11 +106,19 @@ export default function EvaluationReport() {
   const [certError, setCertError] = useState("");
 
   const [printItems, setPrintItems] = useState([]);
+  const [progress, setProgress] = useState(null);
+  const [downloadMessage, setDownloadMessage] = useState("");
+  const [downloadError, setDownloadError] = useState("");
 
   // Filters for the certificates PDF ("" = all)
   const [filterCourse, setFilterCourse] = useState("");
   const [filterDepartment, setFilterDepartment] = useState("");
   const [filterInstitution, setFilterInstitution] = useState("");
+
+  // Filters for the "Courses handled" table and the "Feedback from students" list ("" = all)
+  const [coursesFilterCourse, setCoursesFilterCourse] = useState("");
+  const [coursesFilterInstitution, setCoursesFilterInstitution] = useState("");
+  const [feedbackFilterCourse, setFeedbackFilterCourse] = useState("");
 
   // ---------- load the trainer list once ----------
   useEffect(() => {
@@ -185,6 +195,11 @@ export default function EvaluationReport() {
     setFilterCourse("");
     setFilterDepartment("");
     setFilterInstitution("");
+    setCoursesFilterCourse("");
+    setCoursesFilterInstitution("");
+    setFeedbackFilterCourse("");
+    setDownloadMessage("");
+    setDownloadError("");
 
     const [feedbackRes, coursesRes, certRes] = await Promise.allSettled([
       api.get(`/admin/surveys/trainers/${trainer.trainerId}/report`),
@@ -249,6 +264,29 @@ export default function EvaluationReport() {
     ? rows.reduce((sum, row) => sum + (row.certificates || 0), 0)
     : null;
 
+  // "Courses handled" filters
+  const rowCourseOptions = rows.map(({ course }) => ({
+    value: course.courseId,
+    label: `${course.title} (${course.courseId})`,
+  }));
+
+  const rowInstitutionOptions = [
+    ...new Set(rows.map(({ course }) => course.instituteName).filter(Boolean)),
+  ].sort();
+
+  const visibleRows = rows.filter(
+    ({ course }) =>
+      (!coursesFilterCourse || course.courseId === coursesFilterCourse) &&
+      (!coursesFilterInstitution || course.instituteName === coursesFilterInstitution)
+  );
+
+  // "Feedback from students" filter
+  const feedbackReports = feedback?.courseReports || [];
+
+  const visibleFeedbackReports = feedbackReports.filter(
+    (report) => !feedbackFilterCourse || report.course.courseId === feedbackFilterCourse
+  );
+
   // ---------- every student's certificate, with the values used by the filters ----------
   const allItems = [];
 
@@ -306,48 +344,87 @@ export default function EvaluationReport() {
   const handleDownloadCertificates = () => {
     if (filteredItems.length === 0) return;
 
+    setDownloadMessage("");
+    setDownloadError("");
     setPrintItems(filteredItems.map(({ key, course }) => ({ key, course })));
   };
 
-  // Once the certificates are on the page (off-screen), wait for images and fonts, then print
+  // Once the certificates are on the page (off-screen): turn each one into a picture,
+  // put them in one PDF and download it directly (no print window)
   useEffect(() => {
     if (printItems.length === 0) return undefined;
 
     let cancelled = false;
-    const previousTitle = document.title;
-
-    const finish = () => {
-      document.body.classList.remove("printing-certs");
-      document.title = previousTitle;
-      window.removeEventListener("afterprint", finish);
-      setPrintItems([]);
-    };
 
     const run = async () => {
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      try {
+        const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-      const images = Array.from(document.querySelectorAll(".bulk-certs img"));
-      await Promise.all(
-        images.map((img) =>
-          img.complete
-            ? null
-            : new Promise((resolve) => {
-                img.onload = resolve;
-                img.onerror = resolve;
-              })
-        )
-      );
+        // wait until every certificate has been drawn
+        for (let i = 0; i < 60; i += 1) {
+          const pages = Array.from(document.querySelectorAll(".bulk-certs > *"));
+          const ready =
+            pages.length === printItems.length &&
+            pages.every((page) => page.querySelector('[class*="cert-container"]'));
+          if (ready) break;
+          await wait(100);
+        }
 
-      if (document.fonts && document.fonts.ready) {
-        await document.fonts.ready;
+        // wait for the images and fonts
+        const images = Array.from(document.querySelectorAll(".bulk-certs img"));
+        await Promise.all(
+          images.map((img) =>
+            img.complete
+              ? null
+              : new Promise((resolve) => {
+                  img.onload = resolve;
+                  img.onerror = resolve;
+                })
+          )
+        );
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+
+        const pages = Array.from(document.querySelectorAll(".bulk-certs > *"));
+        const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+        let added = 0;
+
+        for (let i = 0; i < pages.length; i += 1) {
+          if (cancelled) return;
+
+          const target = pages[i].querySelector('[class*="cert-container"]');
+          if (!target) continue;
+
+          const canvas = await html2canvas(target, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: "#ffffff",
+            logging: false,
+          });
+
+          if (added > 0) pdf.addPage();
+          pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 297, 210, undefined, "FAST");
+          added += 1;
+
+          setProgress({ done: i + 1, total: pages.length });
+        }
+
+        if (cancelled) return;
+
+        pdf.save(`Certificates-${selected?.trainerId || "trainer"}.pdf`);
+        setDownloadMessage(`Certificates downloaded (${added})`);
+      } catch (err) {
+        console.error(err);
+        if (!cancelled) {
+          setDownloadError("The PDF could not be created. Please try again.");
+        }
+      } finally {
+        if (!cancelled) {
+          setPrintItems([]);
+          setProgress(null);
+        }
       }
-
-      if (cancelled) return;
-
-      document.title = `Certificates-${selected?.trainerId || "trainer"}`;
-      document.body.classList.add("printing-certs");
-      window.addEventListener("afterprint", finish);
-      window.print();
     };
 
     run();
@@ -456,6 +533,42 @@ export default function EvaluationReport() {
                 <p className="eval-card-title">Courses handled</p>
                 {coursesError && <p className="eval-error">{coursesError}</p>}
 
+                {rows.length > 0 && (
+                  <div className="eval-filters">
+                    <label>
+                      <span>Course title</span>
+                      <select
+                        className="eval-select"
+                        value={coursesFilterCourse}
+                        onChange={(e) => setCoursesFilterCourse(e.target.value)}
+                      >
+                        <option value="">All courses</option>
+                        {rowCourseOptions.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label>
+                      <span>Institution</span>
+                      <select
+                        className="eval-select"
+                        value={coursesFilterInstitution}
+                        onChange={(e) => setCoursesFilterInstitution(e.target.value)}
+                      >
+                        <option value="">All institutions</option>
+                        {rowInstitutionOptions.map((institution) => (
+                          <option key={institution} value={institution}>
+                            {institution}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                )}
+
                 <div className="eval-table-wrap">
                   <table className="eval-table">
                     <thead>
@@ -471,14 +584,16 @@ export default function EvaluationReport() {
                       </tr>
                     </thead>
                     <tbody>
-                      {rows.length === 0 ? (
+                      {visibleRows.length === 0 ? (
                         <tr>
                           <td colSpan="8" className="eval-empty">
-                            No courses assigned to this trainer
+                            {rows.length === 0
+                              ? "No courses assigned to this trainer"
+                              : "No courses match these filters"}
                           </td>
                         </tr>
                       ) : (
-                        rows.map(({ course, feedbackCount, average, certificates }) => (
+                        visibleRows.map(({ course, feedbackCount, average, certificates }) => (
                           <tr key={course.courseId}>
                             <td>
                               {show(course.title)}
@@ -506,8 +621,7 @@ export default function EvaluationReport() {
                 <p className="eval-muted">
                   One PDF with the certificates of the students who completed
                   these courses (one page per student). Use the filters to
-                  include only a course, department or institution. In the
-                  print window, choose “Save as PDF”.
+                  include only a course, department or institution.
                 </p>
 
                 <div className="eval-filters">
@@ -567,9 +681,16 @@ export default function EvaluationReport() {
                   disabled={filteredItems.length === 0 || printItems.length > 0}
                 >
                   {printItems.length > 0
-                    ? "Preparing PDF..."
+                    ? progress
+                      ? `Preparing PDF... ${progress.done}/${progress.total}`
+                      : "Preparing PDF..."
                     : `Download certificates (${filteredItems.length})`}
                 </button>
+
+                {downloadMessage && (
+                  <p className="eval-success">{downloadMessage}</p>
+                )}
+                {downloadError && <p className="eval-error">{downloadError}</p>}
 
                 {allItems.length > 0 && filteredItems.length === 0 && (
                   <p className="eval-muted">
@@ -585,12 +706,32 @@ export default function EvaluationReport() {
                 <p className="eval-card-title">Feedback from students</p>
                 {feedbackError && <p className="eval-error">{feedbackError}</p>}
 
+                {feedbackReports.length > 0 && (
+                  <div className="eval-filters eval-filters-single">
+                    <label>
+                      <span>Course title</span>
+                      <select
+                        className="eval-select"
+                        value={feedbackFilterCourse}
+                        onChange={(e) => setFeedbackFilterCourse(e.target.value)}
+                      >
+                        <option value="">All courses</option>
+                        {feedbackReports.map((report) => (
+                          <option key={report.course.courseId} value={report.course.courseId}>
+                            {`${report.course.title} (${report.course.courseId})`}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                )}
+
                 {!feedbackError &&
                   (!feedback || feedback.courseReports.length === 0) && (
                     <p className="eval-muted">No feedback yet.</p>
                   )}
 
-                {(feedback?.courseReports || []).map((report) => (
+                {visibleFeedbackReports.map((report) => (
                   <div className="eval-feedback-course" key={report.course.courseId}>
                     <h3>
                       {show(report.course.title)}{" "}
