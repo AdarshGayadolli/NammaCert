@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import CourseTypeDropdown from "../../components/Admin/CourseTypeDropdown";
 import InstructorDropdown from "../../components/Admin/InstructorDropdown";
 import LevelDropdown from "../../components/Admin/LevelDropdown";
-import DepartmentDropdown from "../../components/Admin/DepartmentDropdown";
+// Department now comes from the students Excel sheet, not from this form.
+// import DepartmentDropdown from "../../components/Admin/DepartmentDropdown";
 import api from "../../src/services/api";
 import "./AddCourse.css";
 
@@ -14,10 +15,11 @@ const AddCourse = () => {
     startDate: "",
     endDate: "",
     level: "",
-    department: "", // decides which certificate design the student gets
+    // department: "", // removed: the certificate prints the Department from the Excel sheet
     duration: {
       value: "",
-      unit: "Months",
+      // unit: "Months",
+      unit: "Hours", // only Hours is offered now
     },
     instituteName: "", // used for Academic courses
     productName: "", // used for Retail courses
@@ -81,10 +83,11 @@ const AddCourse = () => {
     e.preventDefault();
     setErrorMsg("");
 
-    if (!formData.department) {
-      setErrorMsg("Please select a department.");
-      return;
-    }
+    // Department is no longer chosen here (it comes from the Excel sheet)
+    // if (!formData.department) {
+    //   setErrorMsg("Please select a department.");
+    //   return;
+    // }
 
     try {
       setLoading(true);
@@ -250,15 +253,16 @@ const AddCourse = () => {
             className="input"
           >
             <option value="Hours">Hours</option>
-            <option value="Days">Days</option>
+            {/* Only Hours is used now */}
+            {/* <option value="Days">Days</option>
             <option value="Weeks">Weeks</option>
             <option value="Months">Months</option>
-            <option value="Years">Years</option>
+            <option value="Years">Years</option> */}
           </select>
         </div>
 
-        {/* ROW 4 */}
-        <div className="row">
+        {/* ROW 4 - Department removed: it comes from the students Excel sheet */}
+        {/* <div className="row">
           <DepartmentDropdown
             value={formData.department}
             onChange={(val) =>
@@ -268,7 +272,7 @@ const AddCourse = () => {
               }))
             }
           />
-        </div>
+        </div> */}
 
         {/* ROW 5 - partner logo (optional) */}
         <div className="row">

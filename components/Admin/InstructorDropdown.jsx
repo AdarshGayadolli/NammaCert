@@ -55,6 +55,6 @@ const InstructorDropdown = ({ value, onChange }) => {
       ))}
     </select>
   );
-};
+  };
 
-export default InstructorDropdown;
+  export default InstructorDropdown;

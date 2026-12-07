@@ -95,7 +95,11 @@ export default function Certificate({ courseId, course, autoPrint = true }) {
   }
 
   const studentName = cert.studentName || cert.name || "";
-  const department = cert.department || "";
+  // Department = exactly what was typed in the Department column of the students Excel sheet
+  // const department = cert.department || "";
+  const department = course
+    ? course.studentDepartment || ""
+    : cert.department || "";
   const college = cert.college || cert.collegeName || "";
   const usn = cert.usn || cert.aidNumber || cert.usnOrAid || "";
   const courseName = cert.courseName || cert.course?.title || "";

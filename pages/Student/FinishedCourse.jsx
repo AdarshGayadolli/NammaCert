@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import api from "../../src/services/api";
 import Certificate from "../../components/Student/Certificate";
-import Civil_Certificate from "../../components/Student/Civil_Certificate";
-import Mechanical_Certificate from "../../components/Student/Mechanical_Certificate";
+// import Civil_Certificate from "../../components/Student/Civil_Certificate";
+// import Mechanical_Certificate from "../../components/Student/Mechanical_Certificate";
 import { normalizeDepartment } from "../../src/utils/certificateData";
 
 // Picks the certificate design from the department the admin chose for THIS course
@@ -10,12 +10,14 @@ import { normalizeDepartment } from "../../src/utils/certificateData";
 // IT / ME / CV are expanded into the full department name.
 // Civil -> Civil design, Mechanical -> Mechanical design,
 // anything else (Information Technology etc.) -> the original design.
+// Only one certificate design is used now (same images for every department).
+// The Civil / Mechanical versions are kept but switched off.
 const getCertificateComponent = (course) => {
-  const department = normalizeDepartment(
-    course.courseDepartment || course.studentDepartment || course.department
-  );
-  if (/civil/i.test(department)) return Civil_Certificate;
-  if (/mechanical/i.test(department)) return Mechanical_Certificate;
+  // const department = normalizeDepartment(
+  //   course.courseDepartment || course.studentDepartment || course.department
+  // );
+  // if (/civil/i.test(department)) return Civil_Certificate;
+  // if (/mechanical/i.test(department)) return Mechanical_Certificate;
   return Certificate;
 };
 

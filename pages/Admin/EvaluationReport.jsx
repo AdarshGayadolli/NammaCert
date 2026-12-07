@@ -3,8 +3,8 @@ import html2canvas from "html2canvas";
 import { jsPDF } from "jspdf";
 import api from "../../src/services/api";
 import Certificate from "../../components/Student/Certificate";
-import Civil_Certificate from "../../components/Student/Civil_Certificate";
-import Mechanical_Certificate from "../../components/Student/Mechanical_Certificate";
+// import Civil_Certificate from "../../components/Student/Civil_Certificate";
+// import Mechanical_Certificate from "../../components/Student/Mechanical_Certificate";
 import { normalizeDepartment } from "../../src/utils/certificateData";
 import "./EvaluationReport.css";
 
@@ -21,12 +21,14 @@ const formatHours = (duration) =>
     : "-";
 
 // Same rule as the student's Finished Courses page: the design follows the course department
+// Only one certificate design is used now (same images for every department).
+// The Civil / Mechanical versions are kept but switched off.
 const getCertificateComponent = (course) => {
-  const department = normalizeDepartment(
-    course.courseDepartment || course.studentDepartment || course.department
-  );
-  if (/civil/i.test(department)) return Civil_Certificate;
-  if (/mechanical/i.test(department)) return Mechanical_Certificate;
+  // const department = normalizeDepartment(
+  //   course.courseDepartment || course.studentDepartment || course.department
+  // );
+  // if (/civil/i.test(department)) return Civil_Certificate;
+  // if (/mechanical/i.test(department)) return Mechanical_Certificate;
   return Certificate;
 };
 
