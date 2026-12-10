@@ -1,535 +1,416 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
 /* ===========================
-   Evaluation Report
+   Admin: Search Courses
+   (the Evaluation Report keeps its own styles in EvaluationReport.css)
 =========================== */
 
-.eval-page {
-  max-width: 1240px;
+.sc-page {
+  --sc-primary: #1f5c57;
+  --sc-primary-hover: #174743;
+  --sc-heading: #1a2530;
+  --sc-text: #3a4651;
+  --sc-muted: #6b7882;
+  --sc-border: #e3e7eb;
+  --sc-row-border: #eef1f3;
+
+  max-width: 1400px;
   margin: 0 auto;
-  padding: clamp(18px, 2.5vw, 32px);
-}
-
-/* Inter for everything on the page (the off-screen certificates keep their own fonts) */
-.eval-content {
-  font-family: Inter, sans-serif;
-  color: #1f2d33;
-  -webkit-font-smoothing: antialiased;
-}
-
-.eval-content button,
-.eval-content input,
-.eval-content select {
-  font-family: inherit;
+  animation: sc-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* ---------- Header ---------- */
 
-.eval-title {
-  margin: 0 0 6px;
-  color: #14232a;
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.eval-subtitle {
-  max-width: 640px;
-  margin: 0 0 22px;
-  color: #5f6f76;
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-/* ---------- Search ---------- */
-
-.eval-search-form {
+.sc-header {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  max-width: 620px;
-  margin-bottom: 18px;
-}
-
-.eval-search {
-  flex: 1;
-  min-width: 0;
-  height: 44px;
-  padding: 0 16px;
-  color: #1f2d33;
-  background: #fff;
-  border: 1px solid #d5dfe2;
-  border-radius: 10px;
-  font-size: 13px;
-  transition: border-color 160ms ease, box-shadow 160ms ease;
-}
-
-.eval-search::placeholder {
-  color: #8a9aa1;
-}
-
-.eval-search:focus {
-  border-color: var(--color-primary, #216b61);
-  outline: 0;
-  box-shadow: 0 0 0 4px rgba(33, 107, 97, 0.12);
-}
-
-/* ---------- Buttons ---------- */
-
-.eval-btn {
-  height: 44px;
-  padding: 0 22px;
-  color: #fff;
-  background: var(--color-primary, #216b61);
-  border: 0;
-  border-radius: 10px;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
-}
-
-.eval-btn:hover:not(:disabled) {
-  background: var(--color-primary-dark, #17544c);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(33, 107, 97, 0.25);
-}
-
-.eval-btn:disabled {
-  background: #b6c4c2;
-  cursor: not-allowed;
-}
-
-/* ---------- Messages ---------- */
-
-.eval-muted {
-  margin: 0 0 12px;
-  color: #6b7c83;
-  font-size: 13px;
-  line-height: 1.65;
-}
-
-.eval-message {
-  display: inline-block;
-  margin: 0 0 14px;
-  padding: 10px 14px;
-  color: #8a5a00;
-  background: #fff8e6;
-  border: 1px solid #f6e2a8;
-  border-radius: 10px;
-  font-size: 13px;
-}
-
-.eval-success {
-  display: inline-block;
-  margin: 12px 0 0;
-  padding: 10px 14px;
-  color: #05603a;
-  background: #ecfdf3;
-  border: 1px solid #abefc6;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.eval-error {
-  margin: 10px 0 0;
-  padding: 10px 14px;
-  color: #b42318;
-  background: #fef3f2;
-  border: 1px solid #fecdca;
-  border-radius: 10px;
-  font-size: 13px;
-  line-height: 1.55;
-}
-
-/* ---------- Cards ---------- */
-
-.eval-card {
-  margin-bottom: 18px;
-  padding: 22px 24px;
-  background: #fff;
-  border: 1px solid #e3eaec;
-  border-radius: 14px;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 28px rgba(16, 24, 40, 0.04);
-}
-
-.eval-card-title {
-  margin: 0 0 16px;
-  padding-bottom: 12px;
-  color: #14232a;
-  border-bottom: 1px solid #edf1f2;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-/* ---------- Trainer chooser ---------- */
-
-.eval-matches {
-  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.sc-title {
+  margin: 0 0 4px;
+  color: var(--sc-heading);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.sc-subtitle {
   margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.eval-match-btn {
-  padding: 10px 14px;
-  color: #1f2d33;
-  background: #f4f7f8;
-  border: 1px solid #dde6e8;
-  border-radius: 10px;
-  cursor: pointer;
+  color: var(--sc-muted);
   font-size: 13px;
-  font-weight: 500;
-  transition: border-color 160ms ease, background 160ms ease;
 }
 
-.eval-match-btn span {
-  margin-left: 8px;
-  color: #6b7c83;
-  font-weight: 400;
+/* ---------- Search box ---------- */
+
+.sc-search {
+  position: relative;
+  width: min(100%, 380px);
 }
 
-.eval-match-btn:hover {
+.sc-search input {
+  width: 100%;
+  height: 42px;
+  padding: 0 38px 0 40px;
+  color: var(--sc-heading);
   background: #fff;
-  border-color: var(--color-primary, #216b61);
+  border: 1px solid #d5dbe0;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
 }
 
-/* ---------- Trainer details ---------- */
+.sc-search input::placeholder {
+  color: #9aa5ae;
+}
 
-.eval-details {
+.sc-search input:hover:not(:focus) {
+  border-color: #b9c2c9;
+}
+
+.sc-search input:focus {
+  border-color: var(--sc-primary);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(31, 92, 87, 0.12);
+}
+
+.sc-search-icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  color: #8a96a0;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: color 200ms ease;
+}
+
+.sc-search:focus-within .sc-search-icon {
+  color: var(--sc-primary);
+}
+
+.sc-search-clear {
+  position: absolute;
+  top: 50%;
+  right: 10px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 18px 28px;
-  color: #1f2d33;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.5;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  color: var(--sc-muted);
+  background: #eef1f3;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transform: translateY(-50%);
+  animation: sc-pop 0.2s ease both;
+  transition: background 160ms ease, color 160ms ease;
 }
 
-.eval-details span {
-  display: block;
-  margin-bottom: 4px;
-  color: #6b7c83;
+.sc-search-clear:hover {
+  color: var(--sc-heading);
+  background: #e1e6ea;
+}
+
+/* ---------- Card + table ---------- */
+
+.sc-card {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--sc-border);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 28px rgba(16, 24, 40, 0.05);
+  animation: sc-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.sc-table-wrap {
+  overflow-x: auto;
+}
+
+.sc-table {
+  width: 100%;
+  min-width: 1080px;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+.sc-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 13px 16px;
+  color: var(--sc-muted);
+  background: #f6f8f9;
+  border-bottom: 1px solid var(--sc-border);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-/* ---------- Summary cards ---------- */
-
-.eval-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-  margin-bottom: 18px;
-}
-
-.eval-stat {
-  padding: 18px 20px;
-  background: #fff;
-  border: 1px solid #e3eaec;
-  border-top: 3px solid var(--color-primary, #216b61);
-  border-radius: 14px;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
-}
-
-.eval-stat:nth-child(2) {
-  border-top-color: #2f80c9;
-}
-
-.eval-stat:nth-child(3) {
-  border-top-color: #e0a526;
-}
-
-.eval-stat:nth-child(4) {
-  border-top-color: #7a56c8;
-}
-
-.eval-stat span {
-  display: block;
-  color: #6b7c83;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.eval-stat strong {
-  display: block;
-  margin-top: 8px;
-  color: #14232a;
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-
-/* ---------- Courses table ---------- */
-
-.eval-table-wrap {
-  overflow-x: auto;
-  border: 1px solid #e8eef0;
-  border-radius: 12px;
-}
-
-.eval-table {
-  width: 100%;
-  min-width: 920px;
-  border-collapse: collapse;
-}
-
-.eval-table th {
-  padding: 13px 16px;
-  color: #5b6c73;
-  background: #f4f7f8;
-  border-bottom: 1px solid #e3eaec;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
   text-align: left;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
-.eval-table td {
+.sc-table td {
   padding: 14px 16px;
-  color: #33454c;
-  border-bottom: 1px solid #edf1f2;
+  color: var(--sc-text);
+  border-bottom: 1px solid var(--sc-row-border);
   font-size: 13px;
-  line-height: 1.5;
-  vertical-align: top;
+  line-height: 1.45;
+  vertical-align: middle;
 }
 
-.eval-table tbody tr:last-child td {
+.sc-table tbody tr:last-child td {
   border-bottom: 0;
 }
 
-.eval-table tbody tr:hover td {
-  background: #fafcfc;
+.sc-nowrap {
+  white-space: nowrap;
 }
 
-.eval-table small {
-  color: #7b8c93;
-  font-size: 11px;
+.sc-col-action {
+  text-align: right !important;
+  white-space: nowrap;
 }
 
-/* Feedback, rating and certificate counts are centered */
-.eval-table th:nth-child(n + 6),
-.eval-table td:nth-child(n + 6) {
-  text-align: center;
+/* ---------- Rows ---------- */
+
+.sc-row {
+  animation: sc-row-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: background 160ms ease;
 }
 
-.eval-empty {
-  padding: 34px !important;
-  color: #6b7c83 !important;
-  text-align: center !important;
+.sc-row td:first-child {
+  box-shadow: inset 3px 0 0 transparent;
+  transition: box-shadow 160ms ease;
 }
 
-/* ---------- Certificates PDF filters ---------- */
-
-.eval-filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 14px;
-  margin: 6px 0 18px;
+.sc-row:hover td {
+  background: #f7faf9;
 }
 
-.eval-filters label span {
-  display: block;
-  margin-bottom: 6px;
-  color: #6b7c83;
-  font-size: 11px;
+.sc-row:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--sc-primary);
+}
+
+.sc-course-title {
+  color: var(--sc-heading);
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  text-transform: capitalize;
 }
 
-.eval-select {
-  width: 100%;
-  height: 42px;
-  padding: 0 12px;
-  color: #1f2d33;
+.sc-course-id {
+  margin-top: 2px;
+  color: #8a96a0;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.sc-trainer-name {
+  color: var(--sc-heading);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ---------- Badges ---------- */
+
+.sc-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  color: var(--sc-text);
+  background: #eef1f3;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sc-type-academic {
+  color: #1f5c57;
+  background: #e6f1ef;
+}
+
+.sc-type-retail {
+  color: #8a4b0f;
+  background: #fdf0e1;
+}
+
+.sc-level-beginner {
+  color: #1d6b3a;
+  background: #e7f5ec;
+}
+
+.sc-level-intermediate {
+  color: #1f4f8a;
+  background: #e8f0fb;
+}
+
+.sc-level-advanced {
+  color: #7a2e6b;
+  background: #f6e9f3;
+}
+
+/* ---------- View button ---------- */
+
+.sc-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  color: var(--sc-primary);
   background: #fff;
-  border: 1px solid #d5dfe2;
-  border-radius: 10px;
-  font-size: 13px;
-  transition: border-color 160ms ease, box-shadow 160ms ease;
-}
-
-.eval-select:focus {
-  border-color: var(--color-primary, #216b61);
-  outline: 0;
-  box-shadow: 0 0 0 4px rgba(33, 107, 97, 0.12);
-}
-
-.eval-filters-single {
-  grid-template-columns: minmax(230px, 420px);
-}
-
-/* ---------- Feedback ---------- */
-
-.eval-feedback-course {
-  padding: 18px 0;
-  border-top: 1px solid #edf1f2;
-}
-
-.eval-feedback-course:first-of-type {
-  padding-top: 4px;
-  border-top: 0;
-}
-
-.eval-feedback-course h3 {
-  margin: 0 0 12px;
-  color: #14232a;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.eval-feedback-course h3 small {
-  color: #7b8c93;
-  font-size: 12px;
-  font-weight: 400;
-}
-
-.eval-question {
-  margin-bottom: 10px;
-  padding: 12px 16px;
-  background: #f6f9f9;
-  border-left: 3px solid var(--color-primary, #216b61);
+  border: 1px solid #cfdcda;
   border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease,
+    transform 180ms ease, box-shadow 180ms ease;
 }
 
-.eval-question-text {
-  margin: 0 0 6px;
-  color: #14232a;
+.sc-view-btn svg {
+  transition: transform 180ms ease;
+}
+
+.sc-view-btn:hover {
+  color: #fff;
+  background: var(--sc-primary);
+  border-color: var(--sc-primary);
+  box-shadow: 0 6px 14px rgba(31, 92, 87, 0.22);
+  transform: translateY(-1px);
+}
+
+.sc-view-btn:hover svg {
+  transform: translateX(3px);
+}
+
+.sc-view-btn:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: none;
+}
+
+/* ---------- Loading skeleton ---------- */
+
+.sc-skeleton {
+  display: block;
+  height: 12px;
+  width: 80%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eef1f3 25%, #f7f9fa 50%, #eef1f3 75%);
+  background-size: 200% 100%;
+  animation: sc-shimmer 1.2s ease-in-out infinite;
+}
+
+.sc-skeleton-row td:first-child .sc-skeleton {
+  width: 90%;
+}
+
+/* ---------- Empty / error ---------- */
+
+.sc-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 44px 20px;
+  color: var(--sc-muted);
+  text-align: center;
+  animation: sc-fade-up 0.4s ease both;
+}
+
+.sc-state p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.sc-state-error {
+  color: #b42318;
+}
+
+.sc-retry {
+  padding: 8px 16px;
+  color: #fff;
+  background: var(--sc-primary);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
   font-size: 13px;
   font-weight: 600;
+  transition: background 160ms ease;
 }
 
-.eval-rating,
-.eval-distribution {
-  margin: 0;
-  color: #44565d;
-  font-size: 13px;
-  line-height: 1.6;
+.sc-retry:hover {
+  background: var(--sc-primary-hover);
 }
 
-.eval-rating strong {
-  color: var(--color-primary, #216b61);
-  font-size: 15px;
+/* ---------- Keyframes ---------- */
+
+@keyframes sc-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.eval-comments {
-  margin: 4px 0 0;
-  padding-left: 18px;
-  color: #44565d;
-  font-size: 13px;
-  line-height: 1.7;
+@keyframes sc-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sc-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes sc-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
 }
 
 /* ---------- Small screens ---------- */
 
-@media (max-width: 640px) {
-  .eval-search-form {
-    flex-direction: column;
+@media (max-width: 720px) {
+  .sc-header {
     align-items: stretch;
+    flex-direction: column;
   }
 
-  .eval-card {
-    padding: 18px 16px;
+  .sc-search {
+    width: 100%;
   }
 }
 
-/* Certificates for the PDF: drawn off-screen so their images load, shown only while printing */
-.bulk-certs {
-  position: absolute;
-  top: 0;
-  left: -10000px;
-  width: 297mm;
-}
+/* ---------- No motion for people who turned it off ---------- */
 
-/* The off-screen certificates are photographed for the PDF: show them the way they print
-   (no grey background, shadow, tape corners or buttons) */
-.bulk-certs .cert-page-wrapper,
-.bulk-certs .civil-cert-page-wrapper,
-.bulk-certs .mechanical-cert-page-wrapper {
-  display: block;
-  min-height: 0;
-  padding: 0;
-  background: #fff;
-}
-
-.bulk-certs .no-print {
-  display: none !important;
-}
-
-.bulk-certs .cert-container,
-.bulk-certs .civil-cert-container,
-.bulk-certs .mechanical-cert-container {
-  margin: 0;
-  box-shadow: none;
-}
-
-.bulk-certs .cert-container::before,
-.bulk-certs .cert-container::after,
-.bulk-certs .civil-cert-container::before,
-.bulk-certs .civil-cert-container::after,
-.bulk-certs .mechanical-cert-container::before,
-.bulk-certs .mechanical-cert-container::after {
-  display: none;
-}
-
-@media print {
-  /* Hide the whole admin page except the certificates */
-  body.printing-certs .sidebar,
-  body.printing-certs .admin-header,
-  body.printing-certs .eval-page > *:not(.bulk-certs) {
-    display: none !important;
-  }
-
-  body.printing-certs .admin-layout,
-  body.printing-certs .admin-right,
-  body.printing-certs .admin-content {
-    display: block;
-    min-height: 0;
-    overflow: visible;
-    padding: 0;
-    background: #fff;
-  }
-
-  body.printing-certs .eval-page {
-    max-width: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  body.printing-certs .bulk-certs {
-    position: static;
-    left: auto;
-    width: auto;
-  }
-
-  /* One certificate per page (the certificates' own print rule would stack them on top of each other) */
-  body.printing-certs .bulk-certs .cert-page-wrapper,
-  body.printing-certs .bulk-certs .civil-cert-page-wrapper,
-  body.printing-certs .bulk-certs .mechanical-cert-page-wrapper {
-    position: static;
-    display: block;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    background: #fff;
-    break-after: page;
-    page-break-after: always;
-  }
-
-  body.printing-certs .bulk-certs > :last-child {
-    break-after: auto;
-    page-break-after: auto;
+@media (prefers-reduced-motion: reduce) {
+  .sc-page,
+  .sc-page * {
+    animation: none !important;
+    transition: none !important;
   }
 }

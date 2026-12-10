@@ -1,163 +1,377 @@
+import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  BookOpen,
+  Users,
+  ClipboardCheck,
+  Award,
+  FileSpreadsheet,
+  BarChart3,
+  GraduationCap,
+  ShoppingBag,
+  CheckCircle2,
+  ShieldCheck,
+} from "lucide-react";
 import Navbar from "../components/Navbar";
 import "./LandingPage.css";
 
+const FEATURES = [
+  {
+    icon: BookOpen,
+    title: "Course setup",
+    text: "Create courses with type, trainer, level, duration and dates in one form.",
+  },
+  {
+    icon: Users,
+    title: "Student enrollment",
+    text: "Enroll a whole batch at once by uploading a simple Excel sheet.",
+  },
+  {
+    icon: ClipboardCheck,
+    title: "Feedback surveys",
+    text: "Students rate each course, and trainers' results are gathered for review.",
+  },
+  {
+    icon: Award,
+    title: "Certificates",
+    text: "Completion certificates are generated and ready to download as PDF.",
+  },
+];
+
+const STEPS = [
+  {
+    icon: BookOpen,
+    title: "Create the course",
+    text: "The admin adds the course, assigns a trainer and sets the schedule.",
+  },
+  {
+    icon: FileSpreadsheet,
+    title: "Enroll students",
+    text: "Upload the students' Excel sheet to add the whole batch.",
+  },
+  {
+    icon: ClipboardCheck,
+    title: "Collect feedback",
+    text: "Students complete the course survey from their dashboard.",
+  },
+  {
+    icon: Award,
+    title: "Issue certificates",
+    text: "Certificates become available to students and admins as PDF.",
+  },
+];
+
 export default function LandingPage() {
+  // Sections fade in as they scroll into view
+  useEffect(() => {
+    const items = document.querySelectorAll(".lp-reveal");
+
+    if (!("IntersectionObserver" in window)) {
+      items.forEach((el) => el.classList.add("is-visible"));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
+    );
+
+    items.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <>
       <Navbar />
 
-      <div className="landing-page" id="home">
-        <main className="landing-content">
-          <section className="landing-heading" aria-labelledby="home-title">
-            <div className="hero-copy">
-              <span className="landing-eyebrow">NAMMACERT · TRAINING, MADE CLEAR</span>
-              <h1 id="home-title">
-                Bring learning
+      <div className="lp" id="home">
+        {/* ================= HERO ================= */}
+        <section className="lp-hero">
+          <div className="lp-container lp-hero-grid">
+            <div className="lp-hero-copy">
+              <span className="lp-eyebrow">NammaCert by Medini Technologies</span>
+
+              <h1 className="lp-hero-title">
+                Training and certificates,
                 <br />
-                <span>all together.</span>
+                <span>managed in one place.</span>
               </h1>
-              <p>
-                Plan courses, keep track of learning, gather feedback, and
-                recognize course completion—all in one place.
+
+              <p className="lp-hero-text">
+                Plan courses, enroll students, collect feedback and issue
+                completion certificates through one simple, connected
+                workflow.
               </p>
-              <a className="landing-text-link" href="#platform">
-                Discover the platform <span aria-hidden="true">↓</span>
-              </a>
-              <div className="landing-highlights" aria-label="Platform highlights">
-                <span>Organize courses</span>
-                <i />
-                <span>Follow progress</span>
-                <i />
-                <span>Certificates</span>
+
+              <div className="lp-hero-actions">
+                <Link to="/login" className="lp-btn lp-btn-primary">
+                  Login to your account
+                  <ArrowRight size={16} />
+                </Link>
+                <a href="#how-it-works" className="lp-btn lp-btn-ghost">
+                  See how it works
+                </a>
+              </div>
+
+              <ul className="lp-hero-points">
+                <li><CheckCircle2 size={15} /> Academic &amp; retail courses</li>
+                <li><CheckCircle2 size={15} /> Excel student upload</li>
+                <li><CheckCircle2 size={15} /> PDF certificates</li>
+              </ul>
+            </div>
+
+            {/* Product preview (built with HTML/CSS) */}
+            <div className="lp-hero-visual" aria-hidden="true">
+              <div className="lp-preview">
+                <div className="lp-preview-head">
+                  <span className="lp-dot" />
+                  <span className="lp-dot" />
+                  <span className="lp-dot" />
+                  <span className="lp-preview-label">Course overview</span>
+                </div>
+
+                <div className="lp-preview-body">
+                  <div className="lp-preview-course">
+                    <div className="lp-preview-icon">
+                      <GraduationCap size={20} />
+                    </div>
+                    <div>
+                      <strong>Python Programming</strong>
+                      <span>Academic · Intermediate · 48 Hours</span>
+                    </div>
+                  </div>
+
+                  <div className="lp-preview-rows">
+                    <div className="lp-preview-row">
+                      <span>Students enrolled</span>
+                      <b>Excel upload</b>
+                    </div>
+                    <div className="lp-preview-row">
+                      <span>Feedback survey</span>
+                      <b className="lp-tag lp-tag-blue">Collected</b>
+                    </div>
+                    <div className="lp-preview-row">
+                      <span>Certificates</span>
+                      <b className="lp-tag lp-tag-green">Ready</b>
+                    </div>
+                  </div>
+
+                  <div className="lp-preview-progress">
+                    <div className="lp-preview-progress-top">
+                      <span>Course progress</span>
+                      <span>Completed</span>
+                    </div>
+                    <div className="lp-bar"><i /></div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lp-float lp-float-cert">
+                <Award size={18} />
+                <div>
+                  <strong>Certificate of Completion</strong>
+                  <span>Download as PDF</span>
+                </div>
+              </div>
+
+              <div className="lp-float lp-float-survey">
+                <BarChart3 size={18} />
+                <div>
+                  <strong>Trainer report</strong>
+                  <span>Ratings &amp; feedback</span>
+                </div>
               </div>
             </div>
+          </div>
+        </section>
 
-            <div className="hero-visual" aria-label="A course journey from planning to achievement">
-              <div className="hero-orbit hero-orbit-outer" />
-              <div className="hero-orbit hero-orbit-inner" />
-              <div className="hero-disc">
-                <span>LEARN</span>
-                <strong>with<br />purpose</strong>
-                <span className="hero-disc-mark">N.</span>
-              </div>
-              <div className="hero-route">
-                <span><i>01</i> Plan</span>
-                <span><i>02</i> Progress</span>
-                <span><i>03</i> Achieve</span>
-              </div>
-              <span className="hero-visual-note">YOUR LEARNING JOURNEY</span>
-            </div>
-          </section>
-
-          <section className="platform-section" id="platform" aria-labelledby="platform-title">
-            <div className="section-heading">
-              <span className="section-kicker">HOW IT COMES TOGETHER</span>
-              <h2 id="platform-title">Everything a learning program needs, in sequence.</h2>
+        {/* ================= FEATURES ================= */}
+        <section className="lp-section" id="platform">
+          <div className="lp-container">
+            <div className="lp-section-head lp-reveal">
+              <span className="lp-kicker">What the platform does</span>
+              <h2>Everything a training program needs</h2>
               <p>
-                Move from a well-planned course to a completed learning
-                experience without losing sight of the details.
+                From the first course detail to the final certificate, every
+                step is handled in the same system.
               </p>
             </div>
 
-            <div className="journey-list">
-              <article className="journey-row">
-                <span className="journey-number">01</span>
-                <h3>Start with a clear plan</h3>
-                <p>
-                  Set the course type, instructor, level, duration, and dates
-                  before learning begins.
-                </p>
-              </article>
-              <article className="journey-row">
-                <span className="journey-number">02</span>
-                <h3>Make progress easy to follow</h3>
-                <p>
-                  Keep assigned courses visible and give learners a way to
-                  share feedback along the way.
-                </p>
-              </article>
-              <article className="journey-row">
-                <span className="journey-number">03</span>
-                <h3>Recognize the finish line</h3>
-                <p>
-                  Bring completed training and its certificate together to
-                  mark each achievement.
-                </p>
-              </article>
+            <div className="lp-features">
+              {FEATURES.map(({ icon: Icon, title, text }, i) => (
+                <article
+                  key={title}
+                  className="lp-feature lp-reveal"
+                  style={{ transitionDelay: `${i * 80}ms` }}
+                >
+                  <div className="lp-feature-icon">
+                    <Icon size={20} />
+                  </div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </article>
+              ))}
             </div>
-          </section>
+          </div>
+        </section>
 
-          <section className="course-formats" aria-labelledby="formats-title">
-            <div className="formats-intro">
-              <span className="section-kicker">BUILT FOR YOUR PROGRAM</span>
-              <h2 id="formats-title">Different courses. One organized place.</h2>
-              <p>
-                Keep the information that matters to each training format
-                close at hand.
-              </p>
+        {/* ================= HOW IT WORKS ================= */}
+        <section className="lp-section lp-section-tinted" id="how-it-works">
+          <div className="lp-container">
+            <div className="lp-section-head lp-reveal">
+              <span className="lp-kicker">How it works</span>
+              <h2>Four steps from course to certificate</h2>
             </div>
-            <div className="format-list">
-              <article className="format-item">
-                <span className="format-index">01</span>
+
+            <ol className="lp-steps">
+              {STEPS.map(({ icon: Icon, title, text }, i) => (
+                <li
+                  key={title}
+                  className="lp-step lp-reveal"
+                  style={{ transitionDelay: `${i * 100}ms` }}
+                >
+                  <div className="lp-step-top">
+                    <span className="lp-step-number">{String(i + 1).padStart(2, "0")}</span>
+                    <div className="lp-step-icon">
+                      <Icon size={18} />
+                    </div>
+                  </div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* ================= COURSE FORMATS ================= */}
+        <section className="lp-section">
+          <div className="lp-container">
+            <div className="lp-section-head lp-reveal">
+              <span className="lp-kicker">Course formats</span>
+              <h2>Built for academic and retail training</h2>
+            </div>
+
+            <div className="lp-formats">
+              <article className="lp-format lp-reveal">
+                <div className="lp-format-icon">
+                  <GraduationCap size={22} />
+                </div>
                 <div>
                   <h3>Academic courses</h3>
                   <p>
-                    Capture the institute, instructor, course level, duration,
-                    and schedule.
+                    For colleges and institutes. Record the institute, trainer,
+                    level, duration and schedule; the certificate prints the
+                    student's department, college and USN.
                   </p>
                 </div>
               </article>
-              <article className="format-item">
-                <span className="format-index">02</span>
+
+              <article
+                className="lp-format lp-reveal"
+                style={{ transitionDelay: "100ms" }}
+              >
+                <div className="lp-format-icon lp-format-icon-alt">
+                  <ShoppingBag size={22} />
+                </div>
                 <div>
                   <h3>Retail courses</h3>
                   <p>
-                    Tie product-focused training to the right course and
-                    duration details.
+                    For product-focused training. Link the course to the
+                    product along with its trainer, level and duration.
                   </p>
                 </div>
               </article>
             </div>
-          </section>
+          </div>
+        </section>
 
-          <section className="landing-about" id="about" aria-labelledby="about-title">
-            <div className="about-copy">
-              <span className="section-kicker">ABOUT NAMMACERT</span>
-              <h2 id="about-title">Less time coordinating. More time learning.</h2>
+        {/* ================= ABOUT ================= */}
+        <section className="lp-section lp-section-tinted" id="about">
+          <div className="lp-container lp-about">
+            <div className="lp-about-copy lp-reveal">
+              <span className="lp-kicker">About NammaCert</span>
+              <h2>Less time coordinating, more time learning</h2>
               <p>
-                NammaCert is Medini’s platform for organizing training from
-                course setup through completion. Course details, student
-                enrollment, learner feedback, and certificates live in one
-                connected workflow.
+                NammaCert is Medini Technologies' platform for organizing
+                training from course setup through completion. Course details,
+                student enrollment, learner feedback and certificates live in
+                one connected workflow.
               </p>
               <p>
                 Whether a program is academic or product-focused, NammaCert
-                keeps the important information easier to manage and the
-                learning journey easier to follow.
+                keeps the important information easy to manage and the
+                learning journey easy to follow.
               </p>
             </div>
 
-            <div className="about-points" aria-label="NammaCert capabilities">
-              <div>
-                <span>01 /</span>
-                <p><strong>Course setup</strong>Keep course type, instructor, level, and schedule together.</p>
+            <div className="lp-about-roles">
+              <div className="lp-role lp-reveal">
+                <div className="lp-role-head">
+                  <ShieldCheck size={18} />
+                  <h3>For administrators</h3>
+                </div>
+                <ul>
+                  <li>Create courses and add trainers</li>
+                  <li>Enroll students from an Excel sheet</li>
+                  <li>Review trainer feedback and ratings</li>
+                  <li>Download certificates in bulk</li>
+                </ul>
               </div>
-              <div>
-                <span>02 /</span>
-                <p><strong>Learning progress</strong>See assigned courses and gather learner feedback.</p>
-              </div>
-              <div>
-                <span>03 /</span>
-                <p><strong>Course completion</strong>Keep completed training and certificates accessible.</p>
+
+              <div
+                className="lp-role lp-reveal"
+                style={{ transitionDelay: "100ms" }}
+              >
+                <div className="lp-role-head">
+                  <GraduationCap size={18} />
+                  <h3>For students</h3>
+                </div>
+                <ul>
+                  <li>See assigned courses in one place</li>
+                  <li>Give feedback on each course</li>
+                  <li>Download completion certificates</li>
+                </ul>
               </div>
             </div>
-          </section>
+          </div>
+        </section>
 
-          <footer className="landing-footer">
-            <span>MEDINI · NAMMACERT</span>
-            <span>LEARN <i /> PROGRESS <i /> ACHIEVE</span>
-          </footer>
-        </main>
+        {/* ================= CTA ================= */}
+        <section className="lp-cta-wrap">
+          <div className="lp-container">
+            <div className="lp-cta lp-reveal">
+              <div>
+                <h2>Ready to get started?</h2>
+                <p>Sign in to manage your courses or view your certificates.</p>
+              </div>
+              <Link to="/login" className="lp-btn lp-btn-light">
+                Login
+                <ArrowRight size={16} />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* ================= FOOTER ================= */}
+        <footer className="lp-footer">
+          <div className="lp-container lp-footer-inner">
+            <span>© {new Date().getFullYear()} Medini Technologies · NammaCert</span>
+            <nav>
+              <a href="#home">Home</a>
+              <a href="#about">About</a>
+              <Link to="/login">Login</Link>
+            </nav>
+          </div>
+        </footer>
       </div>
     </>
   );

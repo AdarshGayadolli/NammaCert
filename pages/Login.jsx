@@ -1,14 +1,11 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import "./Login.css";
 import api from "../src/services/api";
 
 export default function Login() {
-  const location = useLocation();
   const navigate = useNavigate();
-
-  const pageRole = new URLSearchParams(location.search).get("role");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -72,11 +69,7 @@ export default function Login() {
 
             <div className="login-card">
 
-              <h2>
-                {pageRole === "admin"
-                  ? "Administrator Login"
-                  : "Student Login"}
-              </h2>
+              <h2>Admin / Student Login</h2>
 
               <hr />
 
@@ -132,11 +125,9 @@ export default function Login() {
                   Forgot Password?
                 </Link>
 
-                {pageRole !== "admin" && (
-                  <Link to="/register">
-                    Create New Account
-                  </Link>
-                )}
+                <Link to="/register">
+                  Create New Account
+                </Link>
 
               </div>
 
@@ -144,25 +135,14 @@ export default function Login() {
 
             <div className="info-card">
 
-              <h2>
-                {pageRole === "admin"
-                  ? "Administrator Workspace"
-                  : "Student Learning Portal"}
-              </h2>
+              <h2>Welcome to NammaCert</h2>
 
-              {pageRole === "admin" ? (
-                <p>
-                  Manage courses, instructors, students and
-                  evaluation reports through the Medini
-                  Administrator Dashboard.
-                </p>
-              ) : (
-                <p>
-                  Access your enrolled courses, complete
-                  assessments and monitor your learning
-                  progress.
-                </p>
-              )}
+              <p>
+                Sign in with your email and password. You'll be taken
+                to your dashboard automatically: students see their
+                courses, surveys and certificates, and administrators
+                manage courses, trainers and evaluation reports.
+              </p>
 
             </div>
 

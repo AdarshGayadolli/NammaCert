@@ -49,13 +49,13 @@
   border-color: rgba(255, 255, 255, 0.55);
 }
 
-.nav-login-admin {
+.nav-login-primary {
   color: #254c4d;
   background: #d3f36b;
   border-color: #d3f36b;
 }
 
-.nav-login-admin:hover {
+.nav-login-primary:hover {
   color: #1b3d3e;
   background: #e0fa8e;
   border-color: #e0fa8e;

@@ -16,11 +16,10 @@ export default function Navbar() {
       <div className="nav-right">
         <Link to="/" className="nav-link">Home</Link>
         <a href="/#about" className="nav-link">About</a>
-        <Link to="/login?role=student" className="nav-login nav-login-student">
-          Student Login
-        </Link>
-        <Link to="/login?role=admin" className="nav-login nav-login-admin">
-          Admin Login
+        {/* One login for everyone: after signing in, the user is sent to the
+            admin or student dashboard based on the role the backend returns. */}
+        <Link to="/login" className="nav-login nav-login-primary">
+          Login
         </Link>
       </div>
     </nav>

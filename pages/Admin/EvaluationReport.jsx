@@ -11,8 +11,17 @@ import "./EvaluationReport.css";
 const show = (value) =>
   value === undefined || value === null || value === "" ? "-" : value;
 
-const formatDate = (value) =>
-  value ? new Date(value).toLocaleDateString() : "-";
+// "2026-12-01T00:00:00.000Z" -> "01 Dec 2026" (same format as Search Courses)
+const formatDate = (value) => {
+  if (!value) return "-";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "-";
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
 
 // { value: 40, unit: "Hours" } -> "40 Hours"
 const formatHours = (duration) =>
