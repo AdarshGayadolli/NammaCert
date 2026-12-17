@@ -1,9 +1,12 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
 /* ===========================
    Evaluation Report
    Same look as the Search Courses page (SearchCourse.css)
 =========================== */
 
 .eval-page {
+  font-family: Inter, sans-serif; /* same font as the Admin Dashboard */
   --ev-primary: #1f5c57;
   --ev-primary-hover: #174743;
   --ev-heading: #1a2530;
@@ -703,4 +706,26 @@
     break-after: auto;
     page-break-after: auto;
   }
+}
+
+/* form controls use the page font too */
+.eval-page button,
+.eval-page input,
+.eval-page select,
+.eval-page textarea {
+  font-family: inherit;
+}
+
+/* Trainer dropdown (in place of the old search box) */
+.eval-trainer-select {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  font-size: 14px;
+}
+
+.eval-trainer-select:disabled {
+  color: var(--ev-muted);
+  background-color: var(--ev-soft);
+  cursor: not-allowed;
 }

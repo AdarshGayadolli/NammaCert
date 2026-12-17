@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Search, X, ArrowRight, BookOpen } from "lucide-react";
 import api from "../../src/services/api";
 import "./SearchCourse.css";
@@ -40,6 +40,12 @@ export default function SearchCourse() {
   const [error, setError] = useState("");
 
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Works in both panels: /admin/... and /super-admin/...
+  const panelBase = location.pathname.startsWith("/super-admin")
+    ? "/super-admin"
+    : "/admin";
 
   useEffect(() => {
     loadData();
@@ -102,7 +108,7 @@ export default function SearchCourse() {
   }, [courses, search, trainerNames]);
 
   const handleViewCourse = (courseId) => {
-    navigate(`/admin/courses/${courseId}`);
+    navigate(`${panelBase}/courses/${courseId}`);
   };
 
   return (

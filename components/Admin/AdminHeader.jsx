@@ -3,7 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { UserCircle, LogOut } from "lucide-react";
 import "./AdminHeader.css";
 
-export default function AdminHeader() {
+// title / roleLabel let the Super Admin panel reuse this header
+export default function AdminHeader({
+  title = "Administrator Dashboard",
+  roleLabel = "Administrator",
+}) {
   const [open, setOpen] = useState(false);
 
   const navigate = useNavigate();
@@ -40,7 +44,7 @@ export default function AdminHeader() {
   return (
     <header className="admin-header">
       <div className="header-left">
-        <h2>Administrator Dashboard</h2>
+        <h2>{title}</h2>
         <p>Welcome Back</p>
       </div>
 
@@ -55,7 +59,7 @@ export default function AdminHeader() {
         {open && (
           <div className="profile-dropdown">
             <div className="profile-details">
-              <h4>Administrator</h4>
+              <h4>{roleLabel}</h4>
             </div>
 
             <hr />

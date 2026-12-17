@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import "./Login.css";
 import api from "../src/services/api";
+import { homeForRole } from "../components/RequireRole";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -41,11 +42,8 @@ export default function Login() {
         localStorage.setItem("user", JSON.stringify(user));
 
         // Redirect Based On Backend Role
-        if (user.role.toLowerCase() === "admin") {
-          navigate("/admin");
-        } else {
-          navigate("/student");
-        }
+        // super_admin -> /super-admin, admin -> /admin, everyone else -> /student
+        navigate(homeForRole(user.role));
       }
     } catch (err) {
       console.error(err);
@@ -69,7 +67,7 @@ export default function Login() {
 
             <div className="login-card">
 
-              <h2>Admin / Student Login</h2>
+              <h2>Admin / Student Login / Super Admin Login</h2>
 
               <hr />
 

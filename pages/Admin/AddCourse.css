@@ -1,4 +1,7 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
 .page {
+  font-family: Inter, sans-serif; /* same font as the Admin Dashboard */
   max-width: 1100px;
   margin: 12px auto;
   padding: clamp(18px, 2.5vw, 30px);
@@ -103,4 +106,12 @@
 .meta {
   font-size: 13px;
   color: #444;
+}
+
+/* form controls use the page font too */
+.page button,
+.page input,
+.page select,
+.page textarea {
+  font-family: inherit;
 }

@@ -191,6 +191,27 @@ export default function EvaluationReport() {
     setMatches(list); // several trainers match: let the admin pick one
   };
 
+  // ---------- choose a trainer from the dropdown ----------
+  // Every trainer added on the Add Trainer page is listed; picking one loads the report.
+  const handleTrainerChange = (e) => {
+    const trainerId = e.target.value;
+    setMessage("");
+    setMatches([]);
+
+    if (!trainerId) {
+      setSelected(null);
+      return;
+    }
+
+    const trainer = trainers.find((t) => t.trainerId === trainerId);
+    if (trainer) selectTrainer(trainer);
+  };
+
+  // Trainers in A-Z order for the dropdown
+  const sortedTrainers = [...trainers].sort((a, b) =>
+    String(a.name || "").localeCompare(String(b.name || ""))
+  );
+
   // ---------- load feedback, courses and certificates of one trainer ----------
   const selectTrainer = async (trainer) => {
     setSelected(trainer);
@@ -451,10 +472,36 @@ export default function EvaluationReport() {
       <div className="eval-content">
       <h1 className="eval-title">Evaluation Report</h1>
       <p className="eval-subtitle">
-        Search a trainer by name or Trainer ID to see their feedback and the
-        certificates for the courses they handled
+        Choose a trainer to see their feedback and the certificates for the
+        courses they handled
       </p>
 
+      {/* Trainer dropdown: lists every trainer added on the Add Trainer page */}
+      <div className="eval-search-form">
+        <select
+          className="eval-select eval-trainer-select"
+          value={selected?.trainerId || ""}
+          onChange={handleTrainerChange}
+          disabled={trainersLoading || trainers.length === 0}
+          aria-label="Trainer"
+        >
+          <option value="">
+            {trainersLoading
+              ? "Loading trainers..."
+              : trainers.length === 0
+              ? "No trainers yet - add one on the Add Trainer page"
+              : `Select a trainer (${trainers.length})`}
+          </option>
+          {sortedTrainers.map((trainer) => (
+            <option key={trainer.trainerId} value={trainer.trainerId}>
+              {show(trainer.name)} ({trainer.trainerId})
+              {trainer.specialization ? ` - ${trainer.specialization}` : ""}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Old search box, replaced by the dropdown above
       <form onSubmit={handleSearch} className="eval-search-form">
         <input
           type="text"
@@ -472,6 +519,7 @@ export default function EvaluationReport() {
           Search
         </button>
       </form>
+      */}
 
       {trainersLoading && <p className="eval-muted">Loading trainers...</p>}
       {trainersError && <p className="eval-error">{trainersError}</p>}

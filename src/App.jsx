@@ -9,7 +9,11 @@ import Register from "../pages/Register";
 import AdminLayout from "../layouts/AdminLayout";
 
 // Student Layout
-import StudentLayout from "../layouts/StudentLayout"; 
+import StudentLayout from "../layouts/StudentLayout";
+
+// Super Admin Layout
+import SuperAdminLayout from "../layouts/SuperAdminLayout";
+import RequireRole from "../components/RequireRole";
 
 function App() {
   return (
@@ -27,6 +31,17 @@ function App() {
         {/* Admin Dashboard */}
 
         <Route path="/admin/*" element={<AdminLayout />} />
+
+        {/* Super Admin Dashboard (only for the super_admin role) */}
+
+        <Route
+          path="/super-admin/*"
+          element={
+            <RequireRole roles={["super_admin"]}>
+              <SuperAdminLayout />
+            </RequireRole>
+          }
+        />
 
         {/* Student Dashboard */}
 
