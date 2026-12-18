@@ -8,6 +8,7 @@ import SuperAdminDashboard from "../pages/SuperAdmin/SuperAdminDashboard";
 import ManageAdmins from "../pages/SuperAdmin/ManageAdmins";
 import ManageStudents from "../pages/SuperAdmin/ManageStudents";
 import StudentDetails from "../pages/SuperAdmin/StudentDetails";
+import SuperAdminStudentsList from "../pages/SuperAdmin/SuperAdminStudentsList";
 
 // The admin pages, reused as they are
 // Search Course, Add Course, Add Trainer and Evaluation Report are not used in the Super Admin panel
@@ -35,6 +36,7 @@ export default function SuperAdminLayout() {
             <Route path="admins" element={<ManageAdmins />} />
             <Route path="students" element={<ManageStudents />} />
             <Route path="students/:studentId" element={<StudentDetails />} />
+            <Route path="students-list" element={<SuperAdminStudentsList />} />
 
             {/* <Route path="search-course" element={<SearchCourse />} />
             <Route path="add-course" element={<AddCourse />} />

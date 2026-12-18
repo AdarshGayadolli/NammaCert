@@ -119,8 +119,10 @@ export default function Login() {
 
               <div className="login-links">
 
-                <Link to="#">
-                  Forgot Password?
+                {/* <Link to="#"> */}
+                <Link to="/forgot-password">
+                  {/* Forgot Password? */}
+                  Super Admin: Forgot Password?
                 </Link>
 
                 <Link to="/register">

@@ -1,0 +1,101 @@
+/* ===========================
+   Students List (pages/Admin/StudentsList.jsx)
+   Uses the Evaluation Report styles; only the differences are here.
+=========================== */
+
+.sl-picker {
+  max-width: 560px;
+}
+
+.sl-stat-text {
+  overflow: hidden;
+  font-size: 20px !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sl-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.sl-toolbar .eval-search {
+  flex: 1 1 280px;
+}
+
+.sl-course-select {
+  flex: 0 1 280px;
+  width: auto;
+}
+
+.sl-status-select {
+  flex: 0 1 190px;
+  width: auto;
+}
+
+/* The Evaluation Report table centres columns 6+; here they are normal text */
+.sl-table {
+  min-width: 860px;
+}
+
+.sl-table th:nth-child(n + 6),
+.sl-table td:nth-child(n + 6) {
+  text-align: left;
+}
+
+.sl-table td:nth-child(n + 6) {
+  color: var(--ev-text);
+  font-weight: 400;
+}
+
+/* "#" column: narrow and grey; student name bold */
+.sl-table th:first-child,
+.sl-table td:first-child {
+  width: 48px;
+  color: var(--ev-muted);
+  font-weight: 500;
+}
+
+.sl-table td:nth-child(2) {
+  color: var(--ev-heading);
+  font-weight: 600;
+}
+
+.sl-table td:nth-child(2) small {
+  font-weight: 400;
+}
+
+/* USN stays on one line */
+.sl-table td:nth-child(3) {
+  white-space: nowrap;
+}
+
+/* Certificate status badges */
+.sl-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  color: var(--ev-text);
+  background: #eef1f3;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sl-badge-done {
+  color: #05603a;
+  background: #ecfdf3;
+}
+
+.sl-badge-progress {
+  color: #8a5a00;
+  background: #fdf3e1;
+}
+
+.sl-badge-dropped {
+  color: #b42318;
+  background: #fef3f2;
+}

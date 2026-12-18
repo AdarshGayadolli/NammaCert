@@ -9,6 +9,7 @@ import AddCourse from "../pages/Admin/AddCourse";
 import EvaluationReport from "../pages/Admin/EvaluationReport";
 import CourseDetails from "../pages/Admin/CourseDetails";
 import AddTrainer from "../pages/Admin/AddTrainer";
+import StudentsList from "../pages/Admin/StudentsList";
 
 import "./AdminLayout.css";
 
@@ -49,6 +50,11 @@ export default function AdminLayout() {
             <Route
               path="evaluation-report"
               element={<EvaluationReport />}
+            />
+
+            <Route
+              path="students"
+              element={<StudentsList />}
             />
 
             {/* Course Details Page */}

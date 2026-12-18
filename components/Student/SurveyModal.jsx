@@ -1,6 +1,26 @@
 import { useEffect, useState } from "react";
+import { X, Star, MessageSquareText, Send } from "lucide-react";
 import api from "../../src/services/api";
+import { toast } from "./Toast";
 import "./SurveyModal.css";
+
+// Course feedback pop-up.
+// Question types from the backend: rating (1-5 stars), single_choice, multi_choice, text.
+// After a successful submit the course is completed and the certificate can be downloaded.
+
+const RATING_LABELS = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
+
+const getQuestionId = (question, index) =>
+  question.questionId || question._id || question.id || String(index);
+
+const questionTypeOf = (question) => {
+  if (question.type) return question.type;
+  const options = question.options || question.choices || [];
+  return options.length > 0 ? "single_choice" : "text";
+};
+
+const isAnswered = (value) =>
+  Array.isArray(value) ? value.length > 0 : value !== undefined && value !== null && String(value).trim() !== "";
 
 export default function SurveyModal({
   open,
@@ -10,10 +30,13 @@ export default function SurveyModal({
   onSurveyCompleted,
 }) {
   const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [survey, setSurvey] = useState(null);
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState({});
+  const [missing, setMissing] = useState([]);
   const [error, setError] = useState("");
+  const [hoverRating, setHoverRating] = useState({});
 
   useEffect(() => {
     if (open && courseId) {
@@ -21,312 +44,296 @@ export default function SurveyModal({
     }
   }, [open, courseId]);
 
+  // Esc closes the pop-up
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => {
+      if (e.key === "Escape" && !submitting) onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, submitting, onClose]);
+
   const fetchSurvey = async () => {
     try {
       setLoading(true);
       setError("");
       setQuestions([]);
       setAnswers({});
+      setMissing([]);
 
-      const response = await api.get(
-        `/student/courses/${courseId}/survey`
-      );
-
-      console.log("Survey Response:", response.data);
-
+      const response = await api.get(`/student/courses/${courseId}/survey`);
       const data = response.data.data || response.data;
 
       setSurvey(data);
-
-      setQuestions(
-        data.questions ||
-          data.surveyQuestions ||
-          data.data ||
-          []
-      );
+      setQuestions(data.questions || data.surveyQuestions || data.data || []);
     } catch (err) {
       console.error(err);
 
       // Survey already completed
       if (err.response?.status === 409) {
-        alert("Survey already completed.");
-
-        if (onSurveyCompleted) {
-          onSurveyCompleted(courseId);
-        }
-
+        toast.info("You have already submitted feedback for this course.");
+        if (onSurveyCompleted) onSurveyCompleted(courseId);
         onClose();
         return;
       }
 
-      setError(
-        err?.response?.data?.message ||
-          "Unable to load survey."
-      );
+      setError(err?.response?.data?.message || "Unable to load the feedback form.");
     } finally {
       setLoading(false);
     }
   };
 
-  const getQuestionId = (question, index) =>
-    question._id ||
-    question.id ||
-    question.questionId ||
-    index;
-
-  const handleOptionChange = (questionId, option) => {
-    setAnswers((prev) => ({
-      ...prev,
-      [questionId]: option,
-    }));
+  const setAnswer = (questionId, value) => {
+    setAnswers((prev) => ({ ...prev, [questionId]: value }));
+    setMissing((prev) => prev.filter((id) => id !== questionId));
   };
 
-  const handleTextChange = (questionId, value) => {
-    setAnswers((prev) => ({
-      ...prev,
-      [questionId]: value,
-    }));
+  const toggleMulti = (questionId, option) => {
+    const current = Array.isArray(answers[questionId]) ? answers[questionId] : [];
+    setAnswer(
+      questionId,
+      current.includes(option) ? current.filter((o) => o !== option) : [...current, option]
+    );
   };
 
   const handleSubmit = async () => {
-    try {
-      console.log("Questions:", questions);
-      console.log("Current answers state:", answers);
+    // required questions must be answered (optional ones may stay empty)
+    const notAnswered = questions
+      .map((q, i) => ({ q, id: getQuestionId(q, i) }))
+      .filter(({ q, id }) => q.required !== false && !isAnswered(answers[id]))
+      .map(({ id }) => id);
 
-      // Validate answers
-      for (let index = 0; index < questions.length; index++) {
-        const question = questions[index];
-        const questionId = getQuestionId(question, index);
+    if (notAnswered.length > 0) {
+      setMissing(notAnswered);
+      toast.error(
+        notAnswered.length === 1
+          ? "Please answer the highlighted question."
+          : `Please answer the ${notAnswered.length} highlighted questions.`
+      );
+      const first = document.getElementById(`survey-q-${notAnswered[0]}`);
+      if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
 
-        if (
-          answers[questionId] === undefined ||
-          answers[questionId] === ""
-        ) {
-          console.log(
-            "Validation failed on question:",
-            index,
-            "expected key:",
-            questionId,
-            "question object:",
-            question,
-            "answers so far:",
-            answers
-          );
-          alert("Please answer all questions.");
-          return;
-        }
-      }
-
-      // Generic payload (change if backend expects another format)
-      const payload = {
-        answers: questions.map((question, index) => {
+    const payload = {
+      answers: questions
+        .map((question, index) => {
           const questionId = getQuestionId(question, index);
+          const value = answers[questionId];
+          return isAnswered(value)
+            ? { questionId, answer: typeof value === "string" ? value.trim() : value }
+            : null;
+        })
+        .filter(Boolean),
+    };
 
-          return {
-            questionId,
-            answer: answers[questionId],
-          };
-        }),
-      };
+    try {
+      setSubmitting(true);
+      await api.post(`/student/courses/${courseId}/survey`, payload);
 
-      console.log(
-        "About to POST survey ->",
-        `/student/courses/${courseId}/survey`,
-        payload
+      toast.success(
+        "Thank you! Your feedback is submitted. Your certificate is now ready in Finished Courses."
       );
-
-      const response = await api.post(
-        `/student/courses/${courseId}/survey`,
-        payload
-      );
-
-      console.log("Survey Submit Response:", response.data);
-
-      alert(
-        response.data?.message ||
-          "Survey submitted successfully."
-      );
-
-      if (onSurveyCompleted) {
-        onSurveyCompleted(courseId);
-      }
-
+      if (onSurveyCompleted) onSurveyCompleted(courseId);
       onClose();
     } catch (err) {
       console.error("Survey submit error:", err);
 
       if (err.response?.status === 409) {
-        alert("Survey already submitted.");
-
-        if (onSurveyCompleted) {
-          onSurveyCompleted(courseId);
-        }
-
+        toast.info("You have already submitted feedback for this course.");
+        if (onSurveyCompleted) onSurveyCompleted(courseId);
         onClose();
         return;
       }
 
-      alert(
-        err.response?.data?.message ||
-          "Failed to submit survey."
+      const data = err.response?.data;
+      toast.error(
+        Array.isArray(data?.errors) && data.errors.length
+          ? data.errors.join(" | ")
+          : data?.message || "Failed to submit feedback. Please try again."
       );
+    } finally {
+      setSubmitting(false);
     }
   };
 
   if (!open) return null;
 
+  const answeredCount = questions.filter((q, i) => isAnswered(answers[getQuestionId(q, i)])).length;
+
   return (
-    <div className="survey-overlay">
-      <div className="survey-modal">
-
+    <div
+      className="survey-overlay"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget && !submitting) onClose();
+      }}
+    >
+      <div className="survey-modal" role="dialog" aria-modal="true" aria-labelledby="survey-title">
+        {/* HEADER */}
         <div className="survey-header">
-          <h2>Course Survey</h2>
-
+          <div className="survey-header-icon">
+            <MessageSquareText size={20} />
+          </div>
+          <div className="survey-header-text">
+            <h2 id="survey-title">Course Feedback</h2>
+            <p>
+              {course?.title || survey?.title || "Course"}
+              <span> · {courseId}</span>
+            </p>
+          </div>
           <button
-            className="close-btn"
+            type="button"
+            className="survey-close"
             onClick={onClose}
+            disabled={submitting}
+            aria-label="Close"
           >
-            ✕
+            <X size={18} />
           </button>
         </div>
 
-        {loading && (
-          <div className="loading">
-            Loading Survey...
-          </div>
-        )}
-
-        {!loading && error && (
-          <div className="error">
-            {error}
-          </div>
-        )}
-
-        {!loading && !error && (
-          <>
-            <div className="course-title">
-              <h3>
-                {course?.title ||
-                  survey?.title ||
-                  "Course Survey"}
-              </h3>
-
-              <p>
-                <strong>Course ID:</strong>{" "}
-                {courseId}
-              </p>
-
-              <p>
-                <strong>Course Type:</strong>{" "}
-                {course?.courseType ||
-                  survey?.courseType ||
-                  "-"}
-              </p>
+        {/* BODY */}
+        <div className="survey-body">
+          {loading && (
+            <div className="survey-state">
+              <span className="survey-spinner" />
+              Loading feedback form...
             </div>
+          )}
 
-            <div className="survey-body">
-              {questions.length === 0 ? (
-                <div
-                  style={{
-                    textAlign: "center",
-                    padding: "40px",
-                    fontWeight: "600",
-                  }}
-                >
-                  No Survey Available
-                </div>
-              ) : (
-                questions.map((question, index) => {
-                  const questionId = getQuestionId(question, index);
-
-                  const questionText =
-                    question.question ||
-                    question.title ||
-                    question.text ||
-                    `Question ${index + 1}`;
-
-                  const options =
-                    question.options ||
-                    question.choices ||
-                    [];
-
-                  return (
-                    <div
-                      className="question-card"
-                      key={questionId}
-                    >
-                      <label className="question-title">
-                        {index + 1}. {questionText}
-                      </label>
-
-                      {options.length > 0 ? (
-                        options.map((option, i) => (
-                          <label
-                            className="radio-option"
-                            key={i}
-                          >
-                            <input
-                              type="radio"
-                              name={`question-${questionId}`}
-                              checked={
-                                answers[
-                                  questionId
-                                ] === option
-                              }
-                              onChange={() =>
-                                handleOptionChange(
-                                  questionId,
-                                  option
-                                )
-                              }
-                            />
-
-                            {option}
-                          </label>
-                        ))
-                      ) : (
-                        <textarea
-                          rows={4}
-                          placeholder="Enter your answer..."
-                          value={
-                            answers[
-                              questionId
-                            ] || ""
-                          }
-                          onChange={(e) =>
-                            handleTextChange(
-                              questionId,
-                              e.target.value
-                            )
-                          }
-                        />
-                      )}
-                    </div>
-                  );
-                })
-              )}
-            </div>
-
-            <div className="survey-footer">
-              <button
-                className="cancel-btn"
-                onClick={onClose}
-              >
-                Close
+          {!loading && error && (
+            <div className="survey-state survey-state-error">
+              <p>{error}</p>
+              <button type="button" className="survey-btn survey-btn-light" onClick={fetchSurvey}>
+                Try again
               </button>
-
-              {questions.length > 0 && (
-                <button
-                  className="submit-btn"
-                  onClick={handleSubmit}
-                >
-                  Submit Survey
-                </button>
-              )}
             </div>
-          </>
-        )}
+          )}
 
+          {!loading && !error && questions.length === 0 && (
+            <div className="survey-state">No feedback questions for this course yet.</div>
+          )}
+
+          {!loading && !error && questions.length > 0 && (
+            <>
+              <p className="survey-intro">
+                Your feedback helps us improve. Questions marked
+                <span className="survey-required"> *</span> are required.
+              </p>
+
+              {questions.map((question, index) => {
+                const questionId = getQuestionId(question, index);
+                const type = questionTypeOf(question);
+                const text = question.text || question.question || question.title || `Question ${index + 1}`;
+                const options = question.options || question.choices || [];
+                const value = answers[questionId];
+                const isMissing = missing.includes(questionId);
+                const hovered = hoverRating[questionId] || 0;
+
+                return (
+                  <div
+                    id={`survey-q-${questionId}`}
+                    className={`survey-question ${isMissing ? "survey-question-missing" : ""}`}
+                    key={questionId}
+                  >
+                    <p className="survey-question-title">
+                      <span className="survey-question-no">{index + 1}</span>
+                      {text}
+                      {question.required !== false && <span className="survey-required"> *</span>}
+                    </p>
+
+                    {type === "rating" && (
+                      <div className="survey-stars" onMouseLeave={() => setHoverRating((h) => ({ ...h, [questionId]: 0 }))}>
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <button
+                            key={n}
+                            type="button"
+                            className={`survey-star ${(hovered || value) >= n ? "survey-star-on" : ""}`}
+                            onClick={() => setAnswer(questionId, n)}
+                            onMouseEnter={() => setHoverRating((h) => ({ ...h, [questionId]: n }))}
+                            aria-label={`${n} star${n > 1 ? "s" : ""}`}
+                          >
+                            <Star size={28} />
+                          </button>
+                        ))}
+                        <span className="survey-star-label">
+                          {RATING_LABELS[hovered || value || 0] || "Tap a star"}
+                        </span>
+                      </div>
+                    )}
+
+                    {type === "single_choice" && (
+                      <div className="survey-options">
+                        {options.map((option) => (
+                          <button
+                            key={option}
+                            type="button"
+                            className={`survey-option ${value === option ? "survey-option-on" : ""}`}
+                            onClick={() => setAnswer(questionId, option)}
+                          >
+                            <span className="survey-dot" />
+                            {option}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {type === "multi_choice" && (
+                      <div className="survey-options">
+                        {options.map((option) => {
+                          const on = Array.isArray(value) && value.includes(option);
+                          return (
+                            <button
+                              key={option}
+                              type="button"
+                              className={`survey-option ${on ? "survey-option-on" : ""}`}
+                              onClick={() => toggleMulti(questionId, option)}
+                            >
+                              <span className="survey-check" />
+                              {option}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {type === "text" && (
+                      <textarea
+                        className="survey-textarea"
+                        rows={3}
+                        maxLength={1000}
+                        placeholder={question.required === false ? "Optional - write your comments" : "Write your answer"}
+                        value={value || ""}
+                        onChange={(e) => setAnswer(questionId, e.target.value)}
+                      />
+                    )}
+
+                    {isMissing && <p className="survey-missing-text">Please answer this question.</p>}
+                  </div>
+                );
+              })}
+            </>
+          )}
+        </div>
+
+        {/* FOOTER */}
+        <div className="survey-footer">
+          {!loading && !error && questions.length > 0 && (
+            <span className="survey-progress">
+              {answeredCount} of {questions.length} answered
+            </span>
+          )}
+          <button type="button" className="survey-btn survey-btn-light" onClick={onClose} disabled={submitting}>
+            Cancel
+          </button>
+          {!loading && !error && questions.length > 0 && (
+            <button type="button" className="survey-btn" onClick={handleSubmit} disabled={submitting}>
+              <Send size={15} />
+              {submitting ? "Submitting..." : "Submit Feedback"}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -5,7 +5,8 @@ import {
   Search,
   PlusCircle,
   UserPlus,
-  BarChart3
+  BarChart3,
+  GraduationCap
 } from "lucide-react";
 
 import "./AdminSidebar.css";
@@ -53,6 +54,11 @@ export default function AdminSidebar() {
       <NavLink to="/admin/evaluation-report">
         <BarChart3 size={20} />
         Evaluation Report
+      </NavLink>
+
+      <NavLink to="/admin/students">
+        <GraduationCap size={20} />
+        Students List
       </NavLink>
 
     </aside>

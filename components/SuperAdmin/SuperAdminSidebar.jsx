@@ -3,6 +3,7 @@ import {
   LayoutDashboard,
   ShieldCheck,
   Users,
+  GraduationCap,
   // Search,
   // PlusCircle,
   // UserPlus,
@@ -37,6 +38,11 @@ export default function SuperAdminSidebar() {
       <NavLink to="/super-admin/students">
         <Users size={20} />
         Admin Reports
+      </NavLink>
+
+      <NavLink to="/super-admin/students-list">
+        <GraduationCap size={20} />
+        Students List
       </NavLink>
 
       {/* Course pages are not needed in the Super Admin panel (kept here, switched off) */}
